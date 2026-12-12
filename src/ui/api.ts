@@ -1,0 +1,124 @@
+import type { Ask, Charter, ClientReplyCounter, Ledger } from "../core/schemas.ts";
+import type { ThreadMessage } from "../store/store.ts";
+
+// Browser API client for the §10 session endpoints. Every success response
+// is the full server state; the UI replaces its state wholesale with it and
+// never derives a price, a decision, or a balance of its own.
+
+export interface NegotiationRecord {
+  id: string;
+  changeOrderId: string;
+  askId: string;
+  intent: "negotiating";
+  counter: ClientReplyCounter | null;
+  messageId: string | null;
+  status: string;
+}
+
+export interface SessionState {
+  session: { id: string; simNow: string; messagesLeft: number };
+  charter: Charter;
+  thread: { messages: ThreadMessage[] };
+  asks: Ask[];
+  negotiations: NegotiationRecord[];
+  ledger: Ledger;
+  config: { k: number; lowConfidence: number; highConfidence: number; followupAfterHours: number };
+}
+
+export type FetchImpl = (input: string, init?: RequestInit) => Promise<Response>;
+
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.name = "ApiClientError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const GENERIC_MESSAGE = "Something went wrong. Please try again.";
+
+function serverErrorMessage(body: unknown): { code: string; message: string } | null {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) {
+    return null;
+  }
+  const error = (body as { error?: unknown }).error;
+  if (error === null || typeof error !== "object" || Array.isArray(error)) {
+    return null;
+  }
+  const record = error as { code?: unknown; message?: unknown };
+  if (typeof record.message !== "string" || record.message.trim() === "") {
+    return null;
+  }
+  return {
+    code: typeof record.code === "string" && record.code !== "" ? record.code : "request_failed",
+    message: record.message,
+  };
+}
+
+async function requestSession(
+  path: string,
+  init: RequestInit,
+  fetchImpl: FetchImpl,
+): Promise<SessionState> {
+  let response: Response;
+  try {
+    response = await fetchImpl(path, { ...init, credentials: "same-origin" });
+  } catch {
+    throw new ApiClientError(0, "network_error", "Could not reach the server. Please try again.");
+  }
+  if (!response.ok) {
+    let parsed: { code: string; message: string } | null = null;
+    try {
+      parsed = serverErrorMessage(await response.json());
+    } catch {
+      parsed = null;
+    }
+    throw new ApiClientError(
+      response.status,
+      parsed?.code ?? "request_failed",
+      parsed?.message ?? GENERIC_MESSAGE,
+    );
+  }
+  try {
+    return (await response.json()) as SessionState;
+  } catch {
+    throw new ApiClientError(response.status, "invalid_response", GENERIC_MESSAGE);
+  }
+}
+
+const defaultFetch: FetchImpl = (input, init) => fetch(input, init);
+
+export function getSession(fetchImpl: FetchImpl = defaultFetch): Promise<SessionState> {
+  return requestSession("/api/session", { method: "GET" }, fetchImpl);
+}
+
+export function createSession(fetchImpl: FetchImpl = defaultFetch): Promise<SessionState> {
+  return requestSession(
+    "/api/session",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    },
+    fetchImpl,
+  );
+}
+
+export function postMessage(
+  text: string,
+  fetchImpl: FetchImpl = defaultFetch,
+): Promise<SessionState> {
+  return requestSession(
+    "/api/session/messages",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+    },
+    fetchImpl,
+  );
+}
