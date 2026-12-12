@@ -3,7 +3,8 @@ import type { ThreadMessage } from "../store/store.ts";
 
 // Browser API client for the §10 session endpoints. Every success response
 // is the full server state; the UI replaces its state wholesale with it and
-// never derives a price, a decision, or a balance of its own.
+// never derives a price, a decision, or a balance of its own. The browser
+// never sends a decision, a price or a balance (PRD §9).
 
 export interface NegotiationRecord {
   id: string;
@@ -71,6 +72,9 @@ export class ApiClientError extends Error {
     this.code = code;
   }
 }
+
+// The owner surfaces catch errors by message; one class under both names.
+export { ApiClientError as ApiRequestError };
 
 const GENERIC_MESSAGE = "Something went wrong. Please try again.";
 
@@ -190,6 +194,53 @@ export function postMessage(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text }),
+    },
+    fetchImpl,
+  );
+}
+
+// First visit has no session yet: creating one seeds the charter and sets
+// the cookie, so the owner surfaces can bootstrap with a single call.
+export async function loadState(fetchImpl: FetchImpl = defaultFetch): Promise<SessionState> {
+  try {
+    return await getSession(fetchImpl);
+  } catch (err) {
+    if (err instanceof ApiClientError && err.status === 404) {
+      return createSession(fetchImpl);
+    }
+    throw err;
+  }
+}
+
+export type AskAction = "approve" | "edit" | "reject" | "negotiate" | "resolve" | "give";
+
+export function postAskAction(
+  askId: string,
+  action: AskAction,
+  body?: unknown,
+  fetchImpl: FetchImpl = defaultFetch,
+): Promise<SessionState> {
+  return requestSession(
+    `/api/asks/${encodeURIComponent(askId)}/${action}`,
+    {
+      method: "POST",
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    fetchImpl,
+  );
+}
+
+export function patchCharterRequest(
+  body: unknown,
+  fetchImpl: FetchImpl = defaultFetch,
+): Promise<SessionState> {
+  return requestSession(
+    "/api/charter",
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
     },
     fetchImpl,
   );
