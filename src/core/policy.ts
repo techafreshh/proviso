@@ -1,4 +1,11 @@
-import type { AskClass, AskKind, Decision, DecisionAction, DecisionRule } from "./schemas.ts";
+import type {
+  AskClass,
+  AskKind,
+  Decision,
+  DecisionAction,
+  DecisionRule,
+  EstimateBasis,
+} from "./schemas.ts";
 
 export interface PolicyInput {
   kind: AskKind;
@@ -7,6 +14,7 @@ export interface PolicyInput {
   grounded: boolean;
   manipulationSuspected: boolean;
   insufficientSamples: boolean;
+  estimateBasis: EstimateBasis | null;
   estimateHours: number | null;
   capHours: number;
   remainingGoodwillHours: number;
@@ -82,6 +90,7 @@ const ROW_TESTS: PolicyRowTest[] = [
     action: "goodwill",
     test: (input) =>
       input.finalClass === "goodwill-eligible" &&
+      input.estimateBasis === "rate_card" &&
       input.estimateHours !== null &&
       input.estimateHours <= input.capHours &&
       input.estimateHours <= input.remainingGoodwillHours &&

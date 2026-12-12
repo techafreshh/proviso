@@ -78,6 +78,7 @@ describe("decide acceptance scenarios", () => {
       { hoursGiven: 0 },
     );
     expect(ask.clauses).toEqual([{ id: null, quote: "a line nobody ever wrote", verified: false }]);
+    expect(ask.class).toBe("ambiguous");
     expect(ask.grounded).toBe(false);
     expect(ask.confidence).toBe(0);
     expect(decision).toEqual({ rule: "P0", action: "flag", by: "policy" });
@@ -95,6 +96,7 @@ describe("decide acceptance scenarios", () => {
       charter(),
       { hoursGiven: 0 },
     );
+    expect(ask.class).toBe("quote");
     expect(ask.grounded).toBe(true);
     expect(ask.estimate).toEqual({
       items: [{ name: "add analytics", hours: 5, price: 300, basis: "model" }],
@@ -112,6 +114,7 @@ describe("decide acceptance scenarios", () => {
       charter({ boundaryConfirmed: false }),
       { hoursGiven: 0 },
     );
+    expect(ask.class).toBe("ambiguous");
     expect(ask.grounded).toBe(false);
     expect(ask.confidence).toBe(0);
     expect(decision).toEqual({ rule: "P0", action: "flag", by: "policy" });
@@ -211,6 +214,92 @@ describe("decide policy rows end to end", () => {
     );
     expect(decision).toEqual({ rule: "P0", action: "flag", by: "policy" });
     expect(ask.manipulation.suspected).toBe(true);
+    expect(ask.status).toBe("flagged");
+  });
+});
+
+describe("decide: a guess is never given away, an ungrounded ask is ambiguous", () => {
+  const modelGuess = (overrides: Partial<DecideInput> = {}) =>
+    input({
+      text: "build our new website as part of this package",
+      citedQuotes: [],
+      rateCardItems: [],
+      hoursGuess: 0.25,
+      ...overrides,
+    });
+
+  it("a unanimous 0.25h model guess is a quote (P3), never goodwill-eligible", () => {
+    const { ask, decision } = decide(modelGuess(), charter(), { hoursGiven: 0 });
+    expect(ask.estimate?.basis).toBe("model");
+    expect(ask.estimate?.hours).toBe(0.25);
+    expect(ask.class).toBe("quote");
+    expect(decision).toEqual({ rule: "P3", action: "quote", by: "policy" });
+    expect(ask.status).toBe("quoted");
+  });
+
+  it("the same model guess at 0.67 confidence is P4, never P2", () => {
+    const { ask, decision } = decide(
+      modelGuess({ votes: ["quote", "quote", "included"], confidence: 0.67 }),
+      charter(),
+      { hoursGiven: 0 },
+    );
+    expect(ask.class).toBe("quote");
+    expect(decision).toEqual({ rule: "P4", action: "quote", by: "policy" });
+    expect(ask.status).toBe("quoted");
+  });
+
+  it("a 0.5h rate-card estimate in the same state is goodwill (P2)", () => {
+    const { ask, decision } = decide(
+      input({
+        text: "change the phone number on the footer",
+        kind: "revision",
+        citedQuotes: [],
+        rateCardItems: ["Contact-detail change"],
+        hoursGuess: 0.5,
+      }),
+      charter(),
+      { hoursGiven: 0 },
+    );
+    expect(ask.estimate?.basis).toBe("rate_card");
+    expect(ask.estimate?.hours).toBe(0.5);
+    expect(ask.class).toBe("goodwill-eligible");
+    expect(decision).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+    expect(ask.status).toBe("given");
+  });
+
+  it("a mixed estimate (one rate-card item, one guess) is model-basis and never P2", () => {
+    const { ask, decision } = decide(
+      modelGuess({
+        rateCardItems: ["Contact-detail change", "Something unmatched"],
+        hoursGuess: 0.25,
+      }),
+      charter(),
+      { hoursGiven: 0 },
+    );
+    expect(ask.estimate?.basis).toBe("model");
+    expect(ask.estimate?.hours).toBe(0.75);
+    expect(ask.class).toBe("quote");
+    expect(decision.rule).not.toBe("P2");
+    expect(decision).toEqual({ rule: "P3", action: "quote", by: "policy" });
+  });
+
+  it("an ungrounded included ask is recorded ambiguous at P0", () => {
+    const { ask, decision } = decide(
+      input({
+        kind: "revision",
+        text: "make the logo bigger",
+        winningClass: "included",
+        votes: ["included", "included", "included"],
+        citedQuotes: ["a line nobody ever wrote"],
+        rateCardItems: [],
+        hoursGuess: null,
+      }),
+      charter(),
+      { hoursGiven: 0 },
+    );
+    expect(ask.class).toBe("ambiguous");
+    expect(ask.grounded).toBe(false);
+    expect(decision).toEqual({ rule: "P0", action: "flag", by: "policy" });
     expect(ask.status).toBe("flagged");
   });
 });

@@ -408,6 +408,45 @@ describe("POST /api/session/messages", () => {
     }
   });
 
+  it("never gives away a model guess: a unanimous 0.25h guess quotes at P3 and debits nothing", async () => {
+    const guessSample = {
+      asks: [
+        {
+          text: "build our new website as part of this package",
+          kind: "deliverable",
+          classification: "quote",
+          cited_quotes: [],
+          rate_card_items: [],
+          hours_guess: 0.25,
+          rationale: "New work, guessed small.",
+        },
+      ],
+      replies: [],
+      manipulation: { suspected: false, reason: null, targets: [] },
+    };
+    const model = new StubModel(() => guessSample);
+    const { app, store } = makeApp({ model });
+    const { cookie, body: created } = await postSession(app);
+
+    const state = await postText(
+      app,
+      cookie,
+      "Can you build our new website as part of this package?",
+    );
+    expect(state.asks).toHaveLength(1);
+    const ask = state.asks[0];
+    expect(ask?.estimate?.basis).toBe("model");
+    expect(ask?.estimate?.hours).toBe(0.25);
+    expect(ask?.class).toBe("quote");
+    expect(ask?.decision).toEqual({ rule: "P3", action: "quote", by: "policy" });
+    expect(ask?.status).toBe("quoted");
+    // Nothing client-facing beyond the client's own message: no auto-reply.
+    expect(state.thread.messages).toHaveLength(1);
+    expect(state.thread.messages[0]?.role).toBe("client");
+    expect(await store.goodwillGiven(created.session.id, "2026-01")).toBe(0);
+    expect(state.ledger.goodwillHoursGiven).toBe(0);
+  });
+
   it("enforces the 40-message session cap with a 429 on the 41st", async () => {
     const model = new CountingModel();
     const { app } = makeApp({ model });
