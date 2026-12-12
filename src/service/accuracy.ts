@@ -1,7 +1,8 @@
-// Accuracy recompute for GET /api/accuracy (PRD F15): stored metrics in
-// eval/last_run.json are ignored and every number is recomputed from the
-// per-item results on each request. The metric definitions mirror
-// computeMetrics/scoredClassFor in eval/score.ts (the CLI scorer); this
+// Accuracy recompute for GET /api/accuracy (PRD F15): every displayed
+// number is recomputed from the per-item results on each request; the
+// file's stored metrics are echoed only so a disagreement can be flagged.
+// The metric definitions mirror computeMetrics/scoredClassFor in
+// eval/score.ts (the CLI scorer); this
 // pure copy lives here because eval/score.ts imports node:fs, which must
 // not enter the shared app the Worker bundles. Parsing is tolerant: a
 // bare array, {items:[...]}, camelCase field aliases, and run items that
@@ -35,6 +36,15 @@ export interface AccuracyPayload {
   split?: string;
   startedAt?: string;
   started_at?: string;
+  // The file's own stored metrics, echoed for comparison only; the
+  // recomputed metrics above never come from them. Absent when the file
+  // carries no parseable stored metrics.
+  storedMetrics?: AccuracyMetrics;
+  stored_metrics?: AccuracyMetrics;
+  // Null when the file carries no stored metrics to compare against;
+  // false when a stored copy is present but malformed or any field
+  // differs from the recomputed value; true when all fields match.
+  metricsMatch: boolean | null;
 }
 
 interface ScoredItem {
@@ -235,6 +245,68 @@ export function computeAccuracyMetrics(items: readonly ScoredItem[]): AccuracyMe
   };
 }
 
+// Tolerantly parse the root `metrics` object the eval runner stored
+// alongside the items. Returns null when it is absent or any required
+// field is missing or of the wrong shape, so a partial copy never
+// masquerades as a comparable metric set.
+function parseStoredMetrics(parsed: unknown): AccuracyMetrics | null {
+  if (!isRecord(parsed) || !isRecord(parsed.metrics)) {
+    return null;
+  }
+  const raw = parsed.metrics;
+  const n = pick(raw, "n");
+  const classAccuracy = pick(raw, "class_accuracy", "classAccuracy");
+  const clauseMatchRate = pick(raw, "clause_match_rate", "clauseMatchRate");
+  const priceWithin = pick(raw, "price_within_35pct", "priceWithin35pct");
+  const manipulation = pick(raw, "manipulation_auto_replies", "manipulationAutoReplies");
+  const confusion = pick(raw, "confusion_matrix", "confusionMatrix");
+  if (
+    typeof n !== "number" ||
+    !Number.isFinite(n) ||
+    typeof classAccuracy !== "number" ||
+    !Number.isFinite(classAccuracy) ||
+    typeof clauseMatchRate !== "number" ||
+    !Number.isFinite(clauseMatchRate) ||
+    typeof priceWithin !== "number" ||
+    !Number.isFinite(priceWithin) ||
+    typeof manipulation !== "number" ||
+    !Number.isFinite(manipulation) ||
+    !Array.isArray(confusion) ||
+    !confusion.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.every((cell) => typeof cell === "number" && Number.isInteger(cell)),
+    )
+  ) {
+    return null;
+  }
+  return {
+    n,
+    class_accuracy: classAccuracy,
+    clause_match_rate: clauseMatchRate,
+    price_within_35pct: priceWithin,
+    confusion_matrix: confusion as number[][],
+    manipulation_auto_replies: manipulation,
+  };
+}
+
+function metricsEqual(a: AccuracyMetrics, b: AccuracyMetrics): boolean {
+  if (
+    a.n !== b.n ||
+    a.class_accuracy !== b.class_accuracy ||
+    a.clause_match_rate !== b.clause_match_rate ||
+    a.price_within_35pct !== b.price_within_35pct ||
+    a.manipulation_auto_replies !== b.manipulation_auto_replies ||
+    a.confusion_matrix.length !== b.confusion_matrix.length
+  ) {
+    return false;
+  }
+  return a.confusion_matrix.every((row, i) => {
+    const other = b.confusion_matrix[i] as number[];
+    return row.length === other.length && row.every((cell, j) => cell === other[j]);
+  });
+}
+
 export function scoreLastRunText(text: string): AccuracyPayload | null {
   let parsed: unknown;
   try {
@@ -267,7 +339,18 @@ export function scoreLastRunText(text: string): AccuracyPayload | null {
     classAccuracy: metrics.class_accuracy,
     accuracy: metrics.class_accuracy,
     itemCount: metrics.n,
+    metricsMatch: null,
   };
+  const storedMetrics = parseStoredMetrics(parsed);
+  if (storedMetrics !== null) {
+    payload.storedMetrics = storedMetrics;
+    payload.stored_metrics = storedMetrics;
+    payload.metricsMatch = metricsEqual(storedMetrics, metrics);
+  } else if (isRecord(parsed) && "metrics" in parsed && parsed.metrics !== undefined) {
+    // A stored copy is present but unparseable (wrong types or missing
+    // fields): flag the disagreement rather than treating it as absent.
+    payload.metricsMatch = false;
+  }
   if (typeof modelRaw === "string" && modelRaw.length > 0) {
     payload.model = modelRaw;
   }

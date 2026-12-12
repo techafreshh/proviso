@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccuracyPanel } from "./AccuracyPanel.tsx";
 import {
   ApiClientError,
   createSession,
   getSession,
   postMessage,
+  resetSession,
   type SessionState,
 } from "./api.ts";
+import { LedgerPanel } from "./LedgerPanel.tsx";
+import { PolicyPanel } from "./PolicyPanel.tsx";
 import {
   buildThreadEntries,
   composerState,
@@ -175,6 +179,8 @@ export function Inbox({ view }: { view: InboxView }) {
   const [composerText, setComposerText] = useState("");
   const [pending, setPending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
   const threadRef = useRef<HTMLDivElement | null>(null);
 
@@ -218,7 +224,10 @@ export function Inbox({ view }: { view: InboxView }) {
   const composer = composerState(composerText);
 
   async function send(text: string, source: "composer" | "chip") {
-    if (pending) {
+    // Never start a send while a reset is in flight (or vice versa in
+    // handleReset): the later response would overwrite the earlier one
+    // with stale state.
+    if (pending || resetting) {
       return;
     }
     setPending(true);
@@ -240,9 +249,30 @@ export function Inbox({ view }: { view: InboxView }) {
     }
   }
 
+  async function handleReset() {
+    if (resetting || pending) {
+      return;
+    }
+    setResetting(true);
+    setResetError(null);
+    try {
+      const fresh = await resetSession();
+      setState(fresh);
+      setComposerText("");
+      setSendError(null);
+      setExpandedOverrides({});
+    } catch (err) {
+      setResetError(
+        err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setResetting(false);
+    }
+  }
+
   if (!state) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+      <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-3 px-6 text-center">
         {loadError ? (
           <>
             <p role="alert" className="text-sm text-red-700">
@@ -264,10 +294,10 @@ export function Inbox({ view }: { view: InboxView }) {
   }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
+    <section className="flex flex-1 flex-col">
       <div
         ref={threadRef}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3"
+        className="flex h-[58dvh] shrink-0 flex-col gap-2 overflow-y-auto px-3 py-3"
         role="log"
         aria-label="Conversation"
       >
@@ -298,7 +328,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <button
               key={chip}
               type="button"
-              disabled={pending}
+              disabled={pending || resetting}
               onClick={() => void send(chip, "chip")}
               className="min-h-11 rounded-full border border-neutral-300 bg-white px-3 text-sm text-neutral-800 disabled:opacity-50"
             >
@@ -317,7 +347,7 @@ export function Inbox({ view }: { view: InboxView }) {
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (composer.canSubmit && !pending) {
+            if (composer.canSubmit && !pending && !resetting) {
               void send(composerText, "composer");
             }
           }}
@@ -329,7 +359,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <textarea
               id="proviso-composer"
               value={composerText}
-              disabled={pending}
+              disabled={pending || resetting}
               onChange={(event) => setComposerText(event.target.value)}
               placeholder="Ask for something new…"
               rows={2}
@@ -354,12 +384,24 @@ export function Inbox({ view }: { view: InboxView }) {
           </div>
           <button
             type="submit"
-            disabled={pending || !composer.canSubmit}
+            disabled={pending || resetting || !composer.canSubmit}
             className="min-h-11 min-w-11 rounded-full bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-40"
           >
             Send
           </button>
         </form>
+      </div>
+
+      <div className="space-y-6 border-t border-neutral-200 bg-white px-3 py-4">
+        <LedgerPanel
+          state={state}
+          onReset={() => void handleReset()}
+          resetting={resetting}
+          pending={pending}
+          resetError={resetError}
+        />
+        <PolicyPanel state={state} />
+        <AccuracyPanel />
       </div>
     </section>
   );

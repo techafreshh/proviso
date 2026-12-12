@@ -25,6 +25,39 @@ export interface SessionState {
   config: { k: number; lowConfidence: number; highConfidence: number; followupAfterHours: number };
 }
 
+export interface AccuracyMetrics {
+  n: number;
+  class_accuracy: number;
+  clause_match_rate: number;
+  price_within_35pct: number;
+  confusion_matrix: number[][];
+  manipulation_auto_replies: number;
+}
+
+// Mirrors AccuracyPayload in src/service/accuracy.ts: metrics recomputed
+// on the server from per-item results, plus the file's stored metrics
+// echoed back (when present) so a disagreement can be shown.
+export interface AccuracyPayload {
+  metrics: AccuracyMetrics;
+  n: number;
+  class_accuracy: number;
+  clause_match_rate: number;
+  price_within_35pct: number;
+  confusion_matrix: number[][];
+  manipulation_auto_replies: number;
+  classAccuracy: number;
+  accuracy: number;
+  itemCount: number;
+  model?: string;
+  k?: number;
+  split?: string;
+  startedAt?: string;
+  started_at?: string;
+  storedMetrics?: AccuracyMetrics;
+  stored_metrics?: AccuracyMetrics;
+  metricsMatch?: boolean | null;
+}
+
 export type FetchImpl = (input: string, init?: RequestInit) => Promise<Response>;
 
 export class ApiClientError extends Error {
@@ -106,6 +139,45 @@ export function createSession(fetchImpl: FetchImpl = defaultFetch): Promise<Sess
     },
     fetchImpl,
   );
+}
+
+export function resetSession(fetchImpl: FetchImpl = defaultFetch): Promise<SessionState> {
+  return requestSession(
+    "/api/session",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reset: true }),
+    },
+    fetchImpl,
+  );
+}
+
+export async function getAccuracy(fetchImpl: FetchImpl = defaultFetch): Promise<AccuracyPayload> {
+  let response: Response;
+  try {
+    response = await fetchImpl("/api/accuracy", { method: "GET", credentials: "same-origin" });
+  } catch {
+    throw new ApiClientError(0, "network_error", "Could not reach the server. Please try again.");
+  }
+  if (!response.ok) {
+    let parsed: { code: string; message: string } | null = null;
+    try {
+      parsed = serverErrorMessage(await response.json());
+    } catch {
+      parsed = null;
+    }
+    throw new ApiClientError(
+      response.status,
+      parsed?.code ?? "request_failed",
+      parsed?.message ?? GENERIC_MESSAGE,
+    );
+  }
+  try {
+    return (await response.json()) as AccuracyPayload;
+  } catch {
+    throw new ApiClientError(response.status, "invalid_response", GENERIC_MESSAGE);
+  }
 }
 
 export function postMessage(

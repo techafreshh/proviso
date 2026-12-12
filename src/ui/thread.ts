@@ -115,7 +115,7 @@ export interface DecisionEntry {
 
 export type ThreadEntry = ClientMessageEntry | SentNoteEntry | DecisionEntry;
 
-function statusLabelFor(ask: Ask): string {
+export function statusLabelFor(ask: Ask): string {
   const byStatus: Record<AskStatus, string> = {
     flagged: "With the owner — checking the scope",
     quoted: "Draft — waiting for owner approval · not sent yet",

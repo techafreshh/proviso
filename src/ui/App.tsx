@@ -8,9 +8,9 @@ export function App() {
   const [view, setView] = useState<InboxView>("client");
 
   return (
-    <div className="flex h-dvh flex-col bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex w-full max-w-md items-center justify-between px-3 py-2">
+    <div className="flex min-h-dvh flex-col bg-neutral-50">
+      <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex w-full max-w-md items-center justify-between px-3 py-2 sm:max-w-3xl">
           <h1 className="text-base font-semibold tracking-tight text-neutral-900">Proviso</h1>
           <fieldset className="flex rounded-full border border-neutral-300 p-0.5">
             <legend className="sr-only">View</legend>
@@ -41,7 +41,7 @@ export function App() {
           </fieldset>
         </div>
       </header>
-      <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-3xl">
         <Inbox view={view} />
       </main>
     </div>
