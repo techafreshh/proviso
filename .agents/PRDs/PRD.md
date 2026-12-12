@@ -248,6 +248,8 @@ proviso/
 
 All three return JSON conforming to a schema derived from Zod and sent as `response_format: json_schema`. If the endpoint cannot produce reliable structured output, stop and report. Do not parse prose.
 
+The live client sends at most `PROVISO_RPM` requests a minute and backs off on a 429. A sample that fails is a discarded vote, never a crash.
+
 `understand_message` output, one sample:
 
 ```json
@@ -421,7 +423,7 @@ Versions are the latest on npm at 17:17 WAT, Sat Dec 12. Pin them with the lockf
 | Server | Hono | 5.0.2 | Runs on the Worker |
 | Store | D1 in production; `node:sqlite` in Node | — | Both are SQLite. Migrations are plain SQL |
 | Validation | Zod | 4.6.7 | One source of truth for API payloads, stored records and model output |
-| Model | OpenRouter behind a hand-rolled client | — | `fetch` to the OpenAI-compatible endpoint |
+| Model | OpenRouter behind a hand-rolled client | `meta/muse-ember-1.1:free` | `fetch` to the OpenAI-compatible endpoint. Zero cost, and rate limited |
 | UI | React | 19.3.1 | Single-page app served as static assets by the Worker |
 | Build | Vite | 8.4.2 | With `@cloudflare/vite-plugin` 2.0.3 |
 | Styling | Tailwind CSS | 4.3.5 | Via `@tailwindcss/vite` |
@@ -448,7 +450,7 @@ Versions are the latest on npm at 17:17 WAT, Sat Dec 12. Pin them with the lockf
 | Variable | Default | Purpose |
 |---|---|---|
 | `OPENROUTER_API_KEY` | none | Required for `live` |
-| `PROVISO_MODEL` | `[BUILDER PROPOSES, TECHA CONFIRMS]` | Must support JSON Schema output on OpenRouter, cost under about $1 per million input tokens, and answer in about two seconds |
+| `PROVISO_MODEL` | `meta/muse-ember-1.1:free` | The model Proviso calls on OpenRouter. Free, so the build spends no credits (Techa's choice, Sat 19:00) |
 | `PROVISO_LLM` | `fake` when no key is present, else `live` | Backend selection |
 | `CLASSIFY_SAMPLES` | 3 | k |
 | `CLASSIFY_TEMPERATURE` | 0.7 | |
@@ -459,6 +461,7 @@ Versions are the latest on npm at 17:17 WAT, Sat Dec 12. Pin them with the lockf
 | `MAX_MESSAGE_CHARS` | 300 | |
 | `MODEL_CALLS_PER_DAY` | 2000 | Hard stop until UTC midnight |
 | `LLM_TIMEOUT_MS` | 20000 | One retry, then a visible error |
+| `PROVISO_RPM` | 18 | The most requests a minute to OpenRouter. Free models are limited to about 20 |
 
 **Untrusted input.** Message text is a string in a JSON body, capped before it reaches a prompt. Prompts place it in a delimited block labelled as data and instruct the model to report, not follow, any instruction found inside. A suspected manipulation makes every targeted ask `ambiguous`. It can never lower scrutiny and never gets an automatic reply.
 
@@ -795,6 +798,8 @@ Predicted asks are matched to labelled asks by position. A message split into th
 
 **Labels.** The builder drafts them. Techa spot-checks 15. Hers are the ground truth: a disagreement fixes the label.
 
+**Resuming.** The runner appends each item's result to `eval/runs/<split>.jsonl` as it goes and skips items already there, so a run cut off by a rate limit resumes instead of starting over. `eval/last_run.json` is written only from a complete held-out run. If the free allowance runs out first, the run stops, leaves the partial results on disk and reports it. It never switches to a paid model.
+
 **Gate.** At least 85% class accuracy on held-out, on the live backend, by the end of Phase 1. Below it, collapse to two-way (included / not included) with owner confirmation on everything, and say so on the page and in the README. Never tune on the held-out third.
 
 **`eval/last_run.json`** carries the run's metadata, one result per item, and the metrics:
@@ -868,8 +873,8 @@ Ask record:
 1. Confirm the name and the stack. Done, Sat 18:05.
 2. Create the team on the event page, if it is not done.
 3. Upload a dedicated OpenRouter key with a credit limit to the factory: put `OPENROUTER_API_KEY=…` in a local file and run `dark-factory secrets proviso --file <that file>`. Ticks skip the repo until it lands. State the weekend's ceiling ($10 suggested).
-4. After the skeleton merges, about ten minutes: `wrangler login` (one browser click); `wrangler d1 create proviso-db`, and commit the id it prints; `wrangler secret put OPENROUTER_API_KEY`; add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets.
-5. Confirm the model proposed for `PROVISO_MODEL`.
+4. Cloudflare, for the public URL. Done Sat 19:02: `wrangler login`, the D1 database `proviso-db` (id `ced572ac-0a03-4968-adbd-36c1ec8e5a4d`), and the `CLOUDFLARE_ACCOUNT_ID` repository secret. Still to do once the skeleton merges: commit that database id into `wrangler.jsonc`; run `wrangler secret put OPENROUTER_API_KEY`; add `CLOUDFLARE_API_TOKEN` as a repository secret.
+5. Confirm the model for `PROVISO_MODEL`. Done, Sat 19:00: `meta/muse-ember-1.1:free` on OpenRouter.
 6. Spot-check 15 eval labels. About 10 minutes, when set v1 is ready.
 7. Choose the demo currency (USD is the default), whether the video says "I run an automation agency", and whether to add the Human+Tech Week track.
 8. Supply PALE's own pricing and every market number, sourced, before the video. Until then the builder writes `[TECHA'S CALL]` or `[SOURCE NEEDED]` and moves on.
@@ -914,3 +919,4 @@ The author's. Name, stack and builder are Techa's. So are two config changes mad
 - CI deploys on every merge to main, from two repository secrets Techa adds.
 - Factory config: three lanes in parallel at high priority, reviewer discoveries not auto-filed for the night, security findings kept as receipts, and a `stretch` label that is never claimed.
 - PALE's own pricing and every market statistic are left as placeholders.
+- The live model is `meta/muse-ember-1.1:free` on OpenRouter. That is Techa's choice at 19:00, so the build spends no credits. Free models are rate limited, so the live client throttles and the eval run resumes.
