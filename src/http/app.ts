@@ -44,15 +44,10 @@ export interface CreateAppDeps {
 }
 
 // Statuses whose ask carries a change-order identity (`CO-<n>` in list order).
-const CHANGE_ORDER_STATUSES = new Set([
-  "quoted",
-  "approved",
-  "edited",
-  "sent",
-  "negotiating",
-  "accepted",
-  "declined",
-]);
+// Open asks only, matching OPEN_CHANGE_ORDER_STATUSES in
+// src/service/understand.ts: closed change orders must not renumber the
+// open ones a client reply can still reach.
+const CHANGE_ORDER_STATUSES = new Set(["quoted", "approved", "edited", "sent", "negotiating"]);
 
 const QUOTED_NOT_AGREED_STATUSES = new Set([
   "quoted",

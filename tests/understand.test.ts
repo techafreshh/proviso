@@ -250,6 +250,31 @@ describe("POST /api/session/messages", () => {
     expect(state.ledger.agreed).toBe(0);
   });
 
+  it("keeps CO numbering aligned after a change order closes", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    await postText(app, cookie, BLOG_MESSAGE);
+    const declined = await postText(app, cookie, "No thanks, let's not do that.");
+    const closedId = declined.asks[0]?.id;
+    expect(declined.asks[0]?.status).toBe("declined");
+
+    await postText(app, cookie, BLOG_MESSAGE);
+    const two = await postText(app, cookie, BLOG_MESSAGE);
+    expect(two.asks.map((ask) => ask.status)).toEqual(["declined", "quoted", "quoted"]);
+    const firstOpenId = two.asks[1]?.id;
+    const secondOpenId = two.asks[2]?.id;
+
+    // The fixture replies to CO-1. With one change order closed, CO-1 must
+    // still name the first open ask in both the resolver and buildState.
+    const state = await postText(app, cookie, "That's more than I expected.");
+    expect(state.asks.find((ask) => ask.id === closedId)?.status).toBe("declined");
+    expect(state.asks.find((ask) => ask.id === firstOpenId)?.status).toBe("negotiating");
+    expect(state.asks.find((ask) => ask.id === secondOpenId)?.status).toBe("quoted");
+    expect(state.negotiations).toHaveLength(1);
+    expect(state.negotiations[0]?.askId).toBe(firstOpenId);
+    expect(state.negotiations[0]?.changeOrderId).toBe("CO-1");
+  });
+
   it("accepts a change order that is already negotiating", async () => {
     const { app } = makeApp();
     const { cookie } = await postSession(app);
