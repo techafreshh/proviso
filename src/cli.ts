@@ -314,12 +314,19 @@ function goodwillGivenFrom(record: Record<string, unknown>, nested?: unknown): n
   if (isRecord(record.goodwill) && record.goodwill.hoursGiven !== undefined) {
     candidates.push(record.goodwill.hoursGiven);
   }
+  // LedgerSchema names this field goodwillHoursGiven (src/core/schemas.ts).
+  if (isRecord(record.ledger) && record.ledger.goodwillHoursGiven !== undefined) {
+    candidates.push(record.ledger.goodwillHoursGiven);
+  }
   if (isRecord(nested)) {
     if (nested.goodwillHoursGiven !== undefined) {
       candidates.push(nested.goodwillHoursGiven);
     }
     if (isRecord(nested.goodwill) && nested.goodwill.hoursGiven !== undefined) {
       candidates.push(nested.goodwill.hoursGiven);
+    }
+    if (isRecord(nested.ledger) && nested.ledger.goodwillHoursGiven !== undefined) {
+      candidates.push(nested.ledger.goodwillHoursGiven);
     }
   }
   for (const candidate of candidates) {

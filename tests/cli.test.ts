@@ -499,6 +499,22 @@ describe("proviso decide (pure)", () => {
         "canon-input-exhausted.json",
         { input: { ...smallDecideInput, goodwillHoursGiven: 2 }, charter: baseCharter },
       ],
+      // LedgerSchema's field name (src/core/schemas.ts), flat and canonical.
+      [
+        "flat-ledger-exhausted.json",
+        {
+          ...smallDecideInput,
+          charter: baseCharter,
+          ledger: { goodwillHoursGiven: 2 },
+        },
+      ],
+      [
+        "canon-input-ledger-exhausted.json",
+        {
+          input: { ...smallDecideInput, ledger: { goodwillHoursGiven: 2 } },
+          charter: baseCharter,
+        },
+      ],
     ] as const) {
       const result = await cli(["decide", writeJson(name, value)]);
       expect(result.code).toBe(0);
@@ -560,6 +576,16 @@ describe("proviso decide (pure)", () => {
         ...smallDecideInput,
         charter: baseCharter,
         goodwill: { hoursGiven: "2" },
+      }),
+      // Present-but-invalid ledger goodwill is rejected the same way.
+      writeJson("flat-ledger-neg.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        ledger: { goodwillHoursGiven: -5 },
+      }),
+      writeJson("canon-input-ledger-string.json", {
+        input: { ...smallDecideInput, ledger: { goodwillHoursGiven: "2" } },
+        charter: baseCharter,
       }),
       writeJson("ask-neg-goodwill.json", {
         ...minimalAsk,
