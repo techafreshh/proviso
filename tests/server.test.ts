@@ -27,6 +27,49 @@ describe("node entrypoint handler", () => {
     expect(parsed.error.code).toBe("not_found");
   });
 
+  it("GET /%61pi/nope (encoded /api/nope) returns 404 JSON, not the SPA shell", async () => {
+    const res = await handler(new Request(`${base}/%61pi/nope`));
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("not_found");
+  });
+
+  it("GET /%61pi (encoded bare /api) returns 404 JSON, not the SPA shell", async () => {
+    const res = await handler(new Request(`${base}/%61pi`));
+    expect(res.status).toBe(404);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("not_found");
+  });
+
+  it('GET /%68ealthz (encoded /healthz) returns 200 {"ok":true}, not the SPA shell', async () => {
+    const res = await handler(new Request(`${base}/%68ealthz`));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    await expect(res.json()).resolves.toEqual({ ok: true });
+  });
+
+  it("GET /%68ealthz/ (encoded /healthz/) returns 404 JSON, not the SPA shell", async () => {
+    const res = await handler(new Request(`${base}/%68ealthz/`));
+    expect(res.status).toBe(404);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("not_found");
+  });
+
+  it("malformed JSON POST to encoded /api path returns 400 invalid_json, never 500", async () => {
+    const res = await handler(
+      new Request(`${base}/%61pi/session`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{bad json",
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect(res.status).not.toBe(500);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("invalid_json");
+  });
+
   it('GET /healthz returns {"ok":true}', async () => {
     const res = await handler(new Request(`${base}/healthz`));
     expect(res.status).toBe(200);
@@ -71,5 +114,12 @@ describe("parsePort", () => {
 
   it("honours a valid PORT", () => {
     expect(parsePort("9999")).toBe(9999);
+    expect(parsePort("65535")).toBe(65535);
+  });
+
+  it("falls back to 8787 for an out-of-range PORT", () => {
+    expect(parsePort("65536")).toBe(8787);
+    expect(parsePort("99999")).toBe(8787);
+    expect(parsePort("-1")).toBe(8787);
   });
 });

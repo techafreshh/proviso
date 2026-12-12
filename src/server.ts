@@ -8,7 +8,7 @@ const app = createApp();
 
 export function parsePort(value: string | undefined): number {
   const rawPort = Number.parseInt(value ?? "", 10);
-  return Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 8787;
+  return Number.isFinite(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 8787;
 }
 
 const port = parsePort(process.env.PORT);
@@ -82,9 +82,19 @@ async function handleStatic(request: Request): Promise<Response | null> {
   });
 }
 
+// Hono decodes percent-encoded paths (/%61pi/nope -> /api/nope); the wrapper
+// must decode the same way, or the encoded form gets the SPA shell.
+function decodedPathname(request: Request): string {
+  const { pathname } = new URL(request.url);
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
 export async function handler(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const { pathname } = url;
+  const pathname = decodedPathname(request);
   const isApiOrHealth =
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
