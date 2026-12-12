@@ -12,3 +12,5 @@ coverage/
 .data/
 *.log
 .DS_Store
+*.tsbuildinfo
+.vite/
