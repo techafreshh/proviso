@@ -384,7 +384,7 @@ The same routes run in two places, each with its own store and its own static se
 
 **F8 Goodwill budget [P0].** Hours per month, a per-ask cap, an auto-reply switch. A debit happens only in `apply`. The Ledger shows hours given and the money equivalent, for the simulated month. Advancing the clock into a new month starts a fresh balance.
 
-**F9 Drafting in the owner's voice [P0].** Draft types: change order, client note, goodwill note, nudge, answer, hold note, clarifying question. The model writes the words. Code injects every amount. If model prose contains an amount that differs from the estimate, the draft is rejected and the owner sees the plain estimate instead.
+**F9 Drafting in the owner's voice [P0].** Draft types: change order, client note, goodwill note, nudge, answer, hold note, clarifying question. The model writes words only, never a number. Code injects every amount and every count in the canonical scope and estimate lines. A draft is rejected when a model-written field contains a digit, a currency symbol, a currency code, or a number word (zero to twenty, the tens, hundred, thousand, million, billion, dozen, couple, grand, half, quarter). The owner and the client then see the plain template with the same injected lines.
 
 **F10 Owner desk [P0].** Three queues: flagged, awaiting approval, in negotiation. A quote card shows the ask, the scope line, the estimate and its basis, the vote, and the full draft. Actions: approve, edit, reject.
 
@@ -920,3 +920,4 @@ The author's. Name, stack and builder are Techa's. So are two config changes mad
 - Factory config: three lanes in parallel at high priority, reviewer discoveries not auto-filed for the night, security findings kept as receipts, and a `stretch` label that is never claimed.
 - PALE's own pricing and every market statistic are left as placeholders.
 - The live model is `meta/muse-ember-1.1:free` on OpenRouter. That is Techa's choice at 19:00, so the build spends no credits. Free models are rate limited, so the live client throttles and the eval run resumes.
+- Drafts contain no numbers at all, not even counts. F9 first rejected only amounts that differed from the estimate. Three review rounds on one issue showed that such a scan cannot be complete, so the author closed the rule at 22:20.
