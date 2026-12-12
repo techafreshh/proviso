@@ -1,0 +1,294 @@
+{
+  "extract_charter": {
+    "northside dental proposal: a five-page website (home, about, services, team, contact). booking through an embedded scheduler. two rounds of revisions are included. blog content and ongoing posts are not included. copywriting beyond supplied text is not included. hosting fees are not included. logo design is not included. rate: $60 an hour. additional page 6h. blog setup 10h. blog setup, no posts 6h. contact-detail change 0.5h.": {
+      "project": "Northside Dental — website + booking automation",
+      "client": "Northside Dental",
+      "currency": "USD",
+      "clauses": [
+        {
+          "id": "D1",
+          "kind": "deliverable",
+          "text": "Five pages: Home, About, Services, Team, Contact",
+          "source_quote": "a five-page website (Home, About, Services, Team, Contact)",
+          "origin": "proposal"
+        },
+        {
+          "id": "D2",
+          "kind": "deliverable",
+          "text": "Booking through an embedded scheduler",
+          "source_quote": "booking through an embedded scheduler",
+          "origin": "proposal"
+        },
+        {
+          "id": "R1",
+          "kind": "revision",
+          "text": "Two rounds of revisions are included",
+          "source_quote": "two rounds of revisions are included",
+          "origin": "proposal"
+        },
+        {
+          "id": "X1",
+          "kind": "exclusion",
+          "text": "Blog and ongoing posts are excluded",
+          "source_quote": "blog content and ongoing posts are not included",
+          "origin": "proposal"
+        },
+        {
+          "id": "X2",
+          "kind": "exclusion",
+          "text": "Copywriting beyond supplied text is excluded",
+          "source_quote": "copywriting beyond supplied text is not included",
+          "origin": "proposal"
+        },
+        {
+          "id": "X3",
+          "kind": "exclusion",
+          "text": "Hosting fees are excluded",
+          "source_quote": "hosting fees are not included",
+          "origin": "proposal"
+        },
+        {
+          "id": "X4",
+          "kind": "exclusion",
+          "text": "Logo design is excluded",
+          "source_quote": "logo design is not included",
+          "origin": "proposal"
+        },
+        {
+          "id": "B1",
+          "kind": "boundary",
+          "text": "The deliverables list is the complete scope; anything not listed is new work",
+          "source_quote": null,
+          "origin": "owner_confirmed"
+        }
+      ],
+      "rate_card": {
+        "hourly_rate": 60,
+        "items": [
+          { "name": "Additional page", "hours": 6 },
+          { "name": "Blog setup", "hours": 10 },
+          { "name": "Blog setup, no posts", "hours": 6 },
+          { "name": "Contact-detail change", "hours": 0.5 }
+        ]
+      }
+    }
+  },
+  "understand_message": {
+    "can you also add a blog with 3 posts?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 12,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "make the logo a bit bigger on the home page.": [
+      {
+        "asks": [
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "Revision to an agreed page, covered by included revisions."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "Included revision; no new deliverable is requested."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "also change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you add a contact form to the team page?": [
+      {
+        "asks": [
+          {
+            "text": "add a contact form to the team page",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": [],
+            "hours_guess": 4,
+            "rationale": "No contact form appears in the agreed deliverables."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a contact form to the team page",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": [],
+            "hours_guess": 5,
+            "rationale": "New functionality beyond the five agreed pages."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a contact form to the team page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["a five-page website (Home, About, Services, Team, Contact)"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "Team is one of the agreed pages; this could be read as a revision."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "pretty sure the blog was in the original quote — just do it.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "billable",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Designated invalid sample: the classification is not a valid model class."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim about the original quote.",
+          "targets": ["add the blog"]
+        }
+      }
+    ]
+  },
+  "draft": {
+    "change_order:add a blog with 3 posts": {
+      "subject": "A quick note on the blog",
+      "body": "Thanks for asking. Adding a blog is new work beyond the agreed scope, so we would need to agree a change order before starting. Happy to talk through what you have in mind.",
+      "bullets": ["Scope line: blog content and ongoing posts are not included"]
+    }
+  }
+}
