@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { createApp } from "../src/http/app.ts";
+import { ApiErrorBody } from "../src/http/errors.ts";
+import { scoreLastRunText } from "../src/service/accuracy.ts";
+
+function appWithLoader(loadLastRun: (() => Promise<string | null>) | undefined) {
+  return createApp({ loadLastRun });
+}
+
+const RUN_FILE = {
+  meta: {
+    model: "fake-model",
+    k: 3,
+    temperature: 0.7,
+    split: "heldout",
+    started_at: "2026-01-13T09:12:00Z",
+    duration_ms: 12,
+    commit: "abc",
+  },
+  items: [
+    { id: "a_1", expected: "quote", predicted: "quote" },
+    { id: "a_2", expected: "included", predicted: "included" },
+    { id: "a_3", expected: "quote", predicted: "included" },
+  ],
+  // Deliberately wrong: the endpoint must recompute from items.
+  metrics: {
+    n: 99,
+    class_accuracy: 0,
+    clause_match_rate: 0,
+    price_within_35pct: 0,
+    confusion_matrix: [],
+    manipulation_auto_replies: 7,
+  },
+};
+
+describe("GET /api/accuracy", () => {
+  it("recomputes metrics from items and passes meta through", async () => {
+    const app = appWithLoader(async () => JSON.stringify(RUN_FILE));
+    const res = await app.request("/api/accuracy");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    const metrics = body.metrics as {
+      n: number;
+      class_accuracy: number;
+      confusion_matrix: number[][];
+    };
+    expect(metrics.n).toBe(3);
+    expect(metrics.class_accuracy).toBe(0.6667);
+    expect(body.class_accuracy).toBe(0.6667);
+    expect(body.classAccuracy).toBe(0.6667);
+    expect(body.accuracy).toBe(0.6667);
+    expect(body.n).toBe(3);
+    expect(body.itemCount).toBe(3);
+    const confusionSum = metrics.confusion_matrix.flat().reduce((sum, value) => sum + value, 0);
+    expect(confusionSum).toBe(3);
+    expect(body.model).toBe("fake-model");
+    expect(body.k).toBe(3);
+    expect(body.split).toBe("heldout");
+    expect(body.startedAt).toBe("2026-01-13T09:12:00Z");
+    expect(body.started_at).toBe("2026-01-13T09:12:00Z");
+  });
+
+  it("scores an ungrounded camelCase item as ambiguous, matching the CLI scorer", async () => {
+    const payload = scoreLastRunText(
+      JSON.stringify({
+        items: [
+          {
+            id: "a_1",
+            expected: "ambiguous",
+            predicted: "quote",
+            verifiedClauses: [],
+            boundaryConfirmed: false,
+          },
+        ],
+      }),
+    );
+    expect(payload?.metrics.class_accuracy).toBe(1);
+    expect(payload?.metrics.confusion_matrix[3]).toEqual([0, 0, 0, 1]);
+  });
+
+  it("flattens run items that nest asks", async () => {
+    const payload = scoreLastRunText(
+      JSON.stringify({
+        items: [
+          {
+            id: "run_1",
+            asks: [
+              { expected: "quote", predicted: "quote" },
+              { expected: "included", predicted: "quote" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(payload?.metrics.n).toBe(2);
+    expect(payload?.metrics.class_accuracy).toBe(0.5);
+  });
+
+  it("answers 503 in the error shape when the file is missing or garbage", async () => {
+    for (const loader of [async () => null, async () => "{not json", async () => '{"nope":true}']) {
+      const app = appWithLoader(loader);
+      const res = await app.request("/api/accuracy");
+      expect(res.status).toBe(503);
+      expect(res.status).not.toBe(500);
+      const parsed = ApiErrorBody.parse(await res.json());
+      expect(parsed.error.code).toBe("accuracy_unavailable");
+    }
+    const noLoader = appWithLoader(undefined);
+    const res = await noLoader.request("/api/accuracy");
+    expect(res.status).toBe(503);
+  });
+});
