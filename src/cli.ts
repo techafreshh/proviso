@@ -80,6 +80,19 @@ interface ParsedArgs {
   positional: string[];
 }
 
+const KNOWN_FLAGS = new Set(["text", "charter", "message"]);
+
+// A following token only counts as a missing value when it is itself a known
+// flag; a client message may legitimately start with dashes ("--fix ...").
+function isKnownFlagToken(value: string): boolean {
+  if (!value.startsWith("--")) {
+    return false;
+  }
+  const eq = value.indexOf("=");
+  const name = eq >= 0 ? value.slice(2, eq) : value.slice(2);
+  return KNOWN_FLAGS.has(name);
+}
+
 function parseArgs(argv: string[]): ParsedArgs {
   const [first, ...rest] = argv;
   const flags = new Map<string, string>();
@@ -92,7 +105,7 @@ function parseArgs(argv: string[]): ParsedArgs {
         flags.set(arg.slice(2, eq), arg.slice(eq + 1));
       } else {
         const value = rest[i + 1];
-        if (value === undefined || value.startsWith("--")) {
+        if (value === undefined || isKnownFlagToken(value)) {
           throw new CliError("usage_error", 2, `Missing value for ${arg}. ${USAGE}`);
         }
         flags.set(arg.slice(2), value);
@@ -316,6 +329,12 @@ function deriveDecideInput(ask: Record<string, unknown>) {
     isRecord(item) && typeof item.name === "string" ? item.name : "",
   );
   const votes = Array.isArray(ask.votes) ? ask.votes : [];
+  // priceEstimate applies hoursGuess per model-basis item, so it must be the
+  // first such item's hours, never the estimate total (which would be
+  // multiplied per item and flip the recomputed decision).
+  const firstModelItem = items.find(
+    (item) => isRecord(item) && item.basis === "model" && typeof item.hours === "number",
+  );
   return {
     id: ask.id,
     messageId: ask.messageId,
@@ -327,7 +346,7 @@ function deriveDecideInput(ask: Record<string, unknown>) {
     manipulation: ask.manipulation,
     citedQuotes,
     rateCardItems,
-    hoursGuess: estimate !== null && typeof estimate.hours === "number" ? estimate.hours : null,
+    hoursGuess: isRecord(firstModelItem) ? (firstModelItem.hours as number) : null,
     insufficientSamples: votes.length < 2,
   };
 }
@@ -366,6 +385,17 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
     throw new CliError("invalid_input", 2, "Decide input is missing a valid charter.");
   }
   const charter = charterResult.data;
+
+  if (askRecord !== undefined) {
+    // A recorded Ask already carries the decision made with the full ledger
+    // state (among other things, goodwill already spent). Deriving a
+    // DecideInput from it is lossy and can flip that decision, so replay
+    // the validated recorded decision instead of recomputing.
+    const recorded = DecisionSchema.safeParse(askRecord.decision ?? parsed.decision);
+    if (recorded.success) {
+      return recorded.data;
+    }
+  }
 
   let rawInput: unknown;
   let goodwillGiven = 0;

@@ -284,6 +284,55 @@ describe("LiveModelClient retry and failure path", () => {
     expect(second.calls).toHaveLength(2);
   });
 
+  it("bounds the body read by the timeout: a stalled body retries then throws", async () => {
+    const calls: RecordedCall[] = [];
+    const fetchFn: FetchFn = async (url, init) => {
+      calls.push({ url, init, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+      const signal = init.signal;
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          // Headers arrive at once; the body never completes until aborted.
+          signal?.addEventListener("abort", () => controller.error(new Error("aborted")));
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    const clock = fakeClock();
+    const client = new LiveModelClient({
+      apiKey: KEY,
+      fetchFn,
+      now: clock.now,
+      sleep: clock.sleep,
+      timeoutMs: 5,
+    });
+    await expect(client.understandMessage(understandInput)).rejects.toBeInstanceOf(LlmError);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("caps the 429 Retry-After backoff at 30s", async () => {
+    const { calls, fetchFn } = scripted([
+      new Response(JSON.stringify({ error: "rate limited" }), {
+        status: 429,
+        headers: { "retry-after": "3600" },
+      }),
+      jsonResponse(validUnderstand),
+    ]);
+    const clock = fakeClock();
+    const client = new LiveModelClient({
+      apiKey: KEY,
+      fetchFn,
+      now: clock.now,
+      sleep: clock.sleep,
+    });
+    await expect(client.understandMessage(understandInput)).resolves.toEqual(validUnderstand);
+    expect(calls).toHaveLength(2);
+    expect(clock.sleeps).toContain(30_000);
+    expect(clock.sleeps).not.toContain(3_600_000);
+  });
+
   it("times out per attempt via AbortController and throws after the retry", async () => {
     const calls: RecordedCall[] = [];
     const fetchFn: FetchFn = async (url, init) => {
@@ -382,6 +431,43 @@ describe("createModelClient backend selection", () => {
 
   it("unset without a key selects fake", () => {
     expect(createModelClient({})).toBeInstanceOf(FakeModelClient);
+  });
+
+  it("reads PROVISO_RPM from env: spacing follows the env value, not the default", async () => {
+    const starts: number[] = [];
+    const clock = fakeClock(1000);
+    const fetchFn: FetchFn = async () => {
+      starts.push(clock.now());
+      return jsonResponse(validUnderstand);
+    };
+    const client = createModelClient(
+      { OPENROUTER_API_KEY: KEY, PROVISO_LLM: "live", PROVISO_RPM: "60" },
+      { fetchFn, now: clock.now, sleep: clock.sleep },
+    );
+    await client.understandMessage(understandInput);
+    await client.understandMessage(understandInput);
+    expect(starts).toHaveLength(2);
+    const spacing = (starts[1] ?? 0) - (starts[0] ?? 0);
+    expect(spacing).toBeGreaterThanOrEqual(1000);
+    expect(spacing).toBeLessThan(2000);
+  });
+
+  it("reads LLM_TIMEOUT_MS from env and applies it per attempt", async () => {
+    const calls: RecordedCall[] = [];
+    const fetchFn: FetchFn = async (url, init) => {
+      calls.push({ url, init, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+      return new Promise<Response>((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      });
+    };
+    const clock = fakeClock();
+    const client = createModelClient(
+      { OPENROUTER_API_KEY: KEY, PROVISO_LLM: "live", LLM_TIMEOUT_MS: "5" },
+      { fetchFn, now: clock.now, sleep: clock.sleep },
+    );
+    // With the 20s default this would hang past the test timeout instead.
+    await expect(client.understandMessage(understandInput)).rejects.toBeInstanceOf(LlmError);
+    expect(calls).toHaveLength(2);
   });
 
   it("an unknown PROVISO_LLM value throws LlmConfigError", () => {

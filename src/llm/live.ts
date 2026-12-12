@@ -176,6 +176,21 @@ export class LiveModelClient implements ModelClient {
     throw new LlmError(shape, failure.status, failure.detail);
   }
 
+  private nonOkFailure(response: Response): { ok: false; failure: AttemptFailure } {
+    let retryAfterMs: number | null = null;
+    if (response.status === 429) {
+      const raw = response.headers.get("retry-after");
+      const seconds = raw === null ? Number.NaN : Number.parseFloat(raw);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        retryAfterMs = Math.min(seconds * 1000, RETRY_AFTER_CAP_MS);
+      }
+    }
+    return {
+      ok: false,
+      failure: { status: response.status, detail: "non-2xx response", retryAfterMs },
+    };
+  }
+
   private async attemptOnce(
     shape: ModelShape,
     body: unknown,
@@ -183,6 +198,7 @@ export class LiveModelClient implements ModelClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     let response: Response;
+    let payload: unknown;
     try {
       response = await this.fetchFn(OPENROUTER_URL, {
         method: "POST",
@@ -193,6 +209,23 @@ export class LiveModelClient implements ModelClient {
         body: JSON.stringify(body),
         signal: controller.signal,
       });
+      if (!response.ok) {
+        return this.nonOkFailure(response);
+      }
+      // The timer stays armed until the body is consumed, so LLM_TIMEOUT_MS
+      // bounds a stalled body too, not just time-to-headers.
+      try {
+        payload = await response.json();
+      } catch {
+        return {
+          ok: false,
+          failure: {
+            status: response.status,
+            detail: "response was not JSON",
+            retryAfterMs: null,
+          },
+        };
+      }
     } catch {
       return {
         ok: false,
@@ -200,35 +233,6 @@ export class LiveModelClient implements ModelClient {
       };
     } finally {
       clearTimeout(timer);
-    }
-
-    if (!response.ok) {
-      let retryAfterMs: number | null = null;
-      if (response.status === 429) {
-        const raw = response.headers.get("retry-after");
-        const seconds = raw === null ? Number.NaN : Number.parseFloat(raw);
-        if (Number.isFinite(seconds) && seconds >= 0) {
-          retryAfterMs = Math.min(seconds * 1000, RETRY_AFTER_CAP_MS);
-        }
-      }
-      return {
-        ok: false,
-        failure: {
-          status: response.status,
-          detail: "non-2xx response",
-          retryAfterMs,
-        },
-      };
-    }
-
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch {
-      return {
-        ok: false,
-        failure: { status: response.status, detail: "response was not JSON", retryAfterMs: null },
-      };
     }
 
     const content = extractContent(payload);

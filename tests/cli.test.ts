@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { runCli } from "../src/cli.ts";
 import type { Charter } from "../src/core/schemas.ts";
 import { CharterSchema } from "../src/core/schemas.ts";
+import type { FetchFn } from "../src/llm/live.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "proviso-cli-"));
 
@@ -83,19 +84,30 @@ interface CliResult {
   fetchCalls: number;
 }
 
+interface CliTestOptions {
+  fetchFn?: FetchFn;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
 async function cli(
   argv: string[],
   env: Record<string, string | undefined> = {},
+  options: CliTestOptions = {},
 ): Promise<CliResult> {
   let stdout = "";
   let stderr = "";
   let fetchCalls = 0;
   const code = await runCli(argv, {
     env,
-    fetchFn: async () => {
-      fetchCalls += 1;
-      throw new Error("network must not be used");
-    },
+    fetchFn:
+      options.fetchFn ??
+      (async () => {
+        fetchCalls += 1;
+        throw new Error("network must not be used");
+      }),
+    now: options.now,
+    sleep: options.sleep,
     stdout: (chunk) => {
       stdout += chunk;
     },
@@ -168,6 +180,20 @@ describe("proviso classify on fake (no key)", () => {
     expect(result.code).toBe(0);
   });
 
+  it("a --message value starting with dashes is taken as the value, not a missing flag", async () => {
+    // No fake fixture matches this text, so exit 1 model_error proves the
+    // value was consumed; a parse failure would exit 2 usage_error.
+    const result = await cli([
+      "classify",
+      "--charter",
+      northsidePath,
+      "--message",
+      "--fix the homepage please",
+    ]);
+    expect(result.code).toBe(1);
+    expect(JSON.parse(result.stderr).error.code).toBe("model_error");
+  });
+
   it("301-char message exits 2 before any client call", async () => {
     const result = await cli([
       "classify",
@@ -179,6 +205,77 @@ describe("proviso classify on fake (no key)", () => {
     expect(result.code).toBe(2);
     expect(result.fetchCalls).toBe(0);
     expect(JSON.parse(result.stderr).error.code).toBe("invalid_input");
+  });
+});
+
+describe("proviso classify on live with a failing sample", () => {
+  it("a failed sample is a discarded vote, never a crash: 2 votes, confidence 0.67", async () => {
+    const validUnderstand = {
+      asks: [
+        {
+          text: "add a blog with 3 posts",
+          kind: "deliverable",
+          classification: "quote",
+          cited_quotes: ["blog content and ongoing posts are not included"],
+          rate_card_items: ["Blog setup"],
+          hours_guess: 10,
+          rationale: "Excluded.",
+        },
+      ],
+      replies: [],
+      manipulation: { suspected: false, reason: null, targets: [] },
+    };
+    const okResponse = () =>
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { role: "assistant", content: JSON.stringify(validUnderstand) } }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    // Sample 0 valid; sample 1 fails both attempts (500); sample 2 valid.
+    const queue: Response[] = [
+      okResponse(),
+      new Response("oops", { status: 500 }),
+      new Response("oops", { status: 500 }),
+      okResponse(),
+    ];
+    let calls = 0;
+    const fetchFn: FetchFn = async () => {
+      calls += 1;
+      const next = queue.shift();
+      if (next === undefined) {
+        throw new Error("no scripted response left");
+      }
+      return next;
+    };
+    let now = 0;
+    const result = await cli(
+      [
+        "classify",
+        "--charter",
+        northsidePath,
+        "--message",
+        "Can you also add a blog with 3 posts?",
+      ],
+      { PROVISO_LLM: "live", OPENROUTER_API_KEY: "sentinel-test-key-not-real" },
+      {
+        fetchFn,
+        now: () => now,
+        sleep: async (ms) => {
+          now += ms;
+        },
+      },
+    );
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(calls).toBe(4);
+    const asks = JSON.parse(result.stdout) as Array<Record<string, unknown>>;
+    expect(asks).toHaveLength(1);
+    expect(asks[0]?.votes).toEqual(["quote", "quote"]);
+    expect(asks[0]?.confidence).toBe(0.67);
+    // insufficientSamples is false with 2 valid samples; that is observable
+    // here because P0 (flag) precedes every quote rule when it is true.
+    expect(asks[0]?.decision).toEqual({ rule: "P4", action: "quote", by: "policy" });
   });
 });
 
@@ -272,6 +369,113 @@ describe("proviso decide (pure)", () => {
     expect(JSON.parse(result.stdout)).toEqual(expectedDecision);
   });
 
+  it("Ask+charter replays the recorded P2 goodwill decision, not a lossy recompute", async () => {
+    // Two model-basis items of 0.3h: recorded total 0.6h is within the 0.75h
+    // cap. Deriving hoursGuess from the total would price 0.6h per item
+    // (1.2h) and flip the recompute to P3.
+    const ask = {
+      id: "ask_1",
+      messageId: "msg_1",
+      text: "extra work",
+      kind: "deliverable",
+      class: "goodwill-eligible",
+      votes: ["quote", "quote", "quote"],
+      confidence: 1,
+      manipulation: { suspected: false, reason: null, targets: [] },
+      clauses: [
+        { id: "X1", quote: "blog content and ongoing posts are not included", verified: true },
+      ],
+      grounded: true,
+      estimate: {
+        items: [
+          { name: "Thing A", hours: 0.3, price: 18, basis: "model" },
+          { name: "Thing B", hours: 0.3, price: 18, basis: "model" },
+        ],
+        hours: 0.6,
+        price: 36,
+        basis: "model",
+      },
+      decision: { rule: "P2", action: "goodwill", by: "policy" },
+      status: "given",
+      drafts: [],
+    };
+    const result = await cli([
+      "decide",
+      writeJson("ask-p2.json", { ...ask, charter: baseCharter }),
+    ]);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+  });
+
+  it("Ask+charter replays the recorded P3 quote when the goodwill budget was spent", async () => {
+    // The 0.5h rate-card item is within cap, but the recorded decision was
+    // made with the budget exhausted; recomputing with 0 given flips to P2.
+    const ask = {
+      id: "ask_1",
+      messageId: "msg_1",
+      text: "extra work",
+      kind: "deliverable",
+      class: "quote",
+      votes: ["quote", "quote", "quote"],
+      confidence: 1,
+      manipulation: { suspected: false, reason: null, targets: [] },
+      clauses: [
+        { id: "X1", quote: "blog content and ongoing posts are not included", verified: true },
+      ],
+      grounded: true,
+      estimate: {
+        items: [{ name: "Contact-detail change", hours: 0.5, price: 30, basis: "rate_card" }],
+        hours: 0.5,
+        price: 30,
+        basis: "rate_card",
+      },
+      decision: { rule: "P3", action: "quote", by: "policy" },
+      status: "quoted",
+      drafts: [],
+    };
+    const result = await cli([
+      "decide",
+      writeJson("ask-p3.json", { ...ask, charter: baseCharter }),
+    ]);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual(expectedDecision);
+  });
+
+  it("Ask without a recorded decision recomputes with per-item model hours", async () => {
+    const ask = {
+      id: "ask_1",
+      messageId: "msg_1",
+      text: "extra work",
+      kind: "deliverable",
+      class: "goodwill-eligible",
+      votes: ["quote", "quote", "quote"],
+      confidence: 1,
+      manipulation: { suspected: false, reason: null, targets: [] },
+      clauses: [
+        { id: "X1", quote: "blog content and ongoing posts are not included", verified: true },
+      ],
+      grounded: true,
+      estimate: {
+        items: [
+          { name: "Thing A", hours: 0.3, price: 18, basis: "model" },
+          { name: "Thing B", hours: 0.3, price: 18, basis: "model" },
+        ],
+        hours: 0.6,
+        price: 36,
+        basis: "model",
+      },
+      decision: null,
+      status: "given",
+      drafts: [],
+    };
+    const result = await cli([
+      "decide",
+      writeJson("ask-nodecision.json", { ...ask, charter: baseCharter }),
+    ]);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+  });
+
   it("malformed JSON, missing charter and bad winningClass exit 2 invalid_input", async () => {
     const badJson = join(dir, "bad.json");
     writeFileSync(badJson, "{not json");
@@ -294,6 +498,8 @@ describe("proviso usage errors", () => {
       [],
       ["frobnicate"],
       ["classify", "--charter", northsidePath],
+      ["classify", "--charter", northsidePath, "--message"],
+      ["classify", "--message", "--charter", northsidePath],
       ["decide", join(dir, "does-not-exist.json")],
       ["classify", "--charter", join(dir, "nope.json"), "--message", "hi"],
     ]) {
