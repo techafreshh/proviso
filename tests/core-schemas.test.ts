@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CONFIG,
+  DEFAULT_MODEL_ID,
+  DEFAULT_RPM,
   FOLLOWUP_AFTER_HOURS,
   HIGH_CONFIDENCE,
   K,
@@ -102,7 +104,7 @@ const validAsk = {
 };
 
 describe("config defaults", () => {
-  it("exports exactly the nine specified defaults", () => {
+  it("exports exactly the eleven specified defaults", () => {
     expect(K).toBe(3);
     expect(TEMPERATURE).toBe(0.7);
     expect(LOW_CONFIDENCE).toBe(0.55);
@@ -112,6 +114,8 @@ describe("config defaults", () => {
     expect(MAX_MESSAGE_CHARS).toBe(300);
     expect(MODEL_CALLS_PER_DAY).toBe(2000);
     expect(LLM_TIMEOUT_MS).toBe(20000);
+    expect(DEFAULT_MODEL_ID).toBe("meta/muse-ember-1.1:free");
+    expect(DEFAULT_RPM).toBe(18);
   });
 
   it("CONFIG mirrors the named constants", () => {
@@ -125,6 +129,8 @@ describe("config defaults", () => {
       maxMessageChars: 300,
       modelCallsPerDay: 2000,
       llmTimeoutMs: 20000,
+      model: "meta/muse-ember-1.1:free",
+      rpm: 18,
     });
   });
 });

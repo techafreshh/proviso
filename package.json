@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.worker.json",
     "check": "biome check . && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.worker.json",
     "format": "biome check --write .",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "proviso": "tsx src/cli.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -39,5 +40,8 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
+  },
+  "bin": {
+    "proviso": "./src/cli.ts"
   }
 }
