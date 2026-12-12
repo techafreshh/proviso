@@ -32,6 +32,11 @@ import type {
 
 const DEFAULT_INIT_SQL_URL = new URL("../../migrations/0001_init.sql", import.meta.url);
 
+// Same DDL as migrations/0002_model_calls.sql, exec'd here so stores built
+// with a custom initSql (or an older schema) still carry the counter table.
+const MODEL_CALLS_DDL =
+  "CREATE TABLE IF NOT EXISTS model_calls (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)";
+
 export interface SqliteStoreOptions {
   path?: string;
   initSql?: string;
@@ -49,6 +54,7 @@ export class SqliteStore implements Store {
     const schema = options.initSql ?? readFileSync(DEFAULT_INIT_SQL_URL, "utf8");
     this.db = new DatabaseSync(options.path ?? ":memory:");
     this.db.exec(schema);
+    this.db.exec(MODEL_CALLS_DDL);
   }
 
   private transaction<T>(fn: () => T): T {
@@ -277,6 +283,23 @@ export class SqliteStore implements Store {
       .prepare("SELECT * FROM goodwill_ledger WHERE session_id = ? ORDER BY rowid ASC")
       .all(sessionId) as unknown as Record<string, unknown>[];
     return rows.map(rowToGoodwillDebit);
+  }
+
+  async getModelCalls(day: string): Promise<number> {
+    const row = this.db.prepare("SELECT calls FROM model_calls WHERE day = ?").get(day) as
+      | Record<string, unknown>
+      | undefined;
+    return row ? Number(row.calls) : 0;
+  }
+
+  async addModelCalls(day: string, n: number): Promise<number> {
+    const row = this.db
+      .prepare(
+        "INSERT INTO model_calls (day, calls) VALUES (?, ?) " +
+          "ON CONFLICT(day) DO UPDATE SET calls = calls + excluded.calls RETURNING calls",
+      )
+      .get(day, n) as Record<string, unknown> | undefined;
+    return row ? Number(row.calls) : this.getModelCalls(day);
   }
 
   async getModelCache(key: string): Promise<unknown | null> {

@@ -97,6 +97,11 @@ export interface Store {
   goodwillGiven(sessionId: string, month: string): Promise<number>;
   listGoodwillDebits(sessionId: string): Promise<GoodwillDebit[]>;
 
+  // Daily model-call counter (PRD F17), global across sessions. `day` is a
+  // UTC `YYYY-MM-DD` key; addModelCalls returns the new total for that day.
+  getModelCalls(day: string): Promise<number>;
+  addModelCalls(day: string, n: number): Promise<number>;
+
   // Global across sessions (PRD F17).
   getModelCache(key: string): Promise<unknown | null>;
   setModelCache(key: string, response: unknown, createdAt: string): Promise<void>;

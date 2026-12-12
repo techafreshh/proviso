@@ -13,12 +13,15 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "resolveJsonModule": true,
     // @cloudflare/workers-types v5 has no dated subpath; the unversioned entry is correct.
     "types": ["@cloudflare/workers-types", "vite/client"]
   },
   "include": [
     "src/worker.ts",
     "src/http",
+    "src/llm",
+    "src/service",
     "src/store/store.ts",
     "src/store/seed.ts",
     "src/store/memory.ts",

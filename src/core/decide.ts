@@ -120,6 +120,7 @@ export function decide(
     decision,
     status: statusForRule(decision.rule),
     drafts: [],
+    clientReply: null,
   };
   return { ask, decision };
 }
