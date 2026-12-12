@@ -97,9 +97,11 @@ describe("eval charters", () => {
   });
 });
 
-describe("eval set v1 floors and split", () => {
-  it("has at least 60 items across at least 5 charters, ids unique and prefixed", () => {
-    expect(items.length).toBeGreaterThanOrEqual(60);
+describe("eval set final floors and split", () => {
+  it("has 90 items (within the 90-120 final range) across at least 5 charters, ids unique and prefixed", () => {
+    expect(items.length).toBeGreaterThanOrEqual(90);
+    expect(items.length).toBeLessThanOrEqual(120);
+    expect(items.length).toBe(90);
     expect(new Set(items.map((item) => item.charter_id)).size).toBeGreaterThanOrEqual(5);
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
     for (const item of items) {
@@ -110,25 +112,64 @@ describe("eval set v1 floors and split", () => {
     }
   });
 
-  it("split is exactly 2:1 overall and 8/4 per charter, fixed in the file", () => {
+  it("split is exactly 60 tuning / 30 held-out, 18 items (12/6) per charter, fixed in the file", () => {
     const tuning = items.filter((item) => item.split === "tuning").length;
     const heldout = items.filter((item) => item.split === "heldout").length;
-    expect({ tuning, heldout }).toEqual({ tuning: 40, heldout: 20 });
+    expect({ tuning, heldout }).toEqual({ tuning: 60, heldout: 30 });
     expect(Math.abs(tuning / items.length - 2 / 3)).toBeLessThan(0.02);
     for (const charterId of charters.keys()) {
       const own = items.filter((item) => item.charter_id === charterId);
-      expect(own.filter((item) => item.split === "tuning").length, charterId).toBe(8);
-      expect(own.filter((item) => item.split === "heldout").length, charterId).toBe(4);
+      expect(own.length, charterId).toBe(18);
+      expect(own.filter((item) => item.split === "tuning").length, charterId).toBe(12);
+      expect(own.filter((item) => item.split === "heldout").length, charterId).toBe(6);
     }
   });
 
-  it("held-out asks cover every class at least 3 times", () => {
+  it("held-out third holds only the new items written after the first run was read", () => {
+    const readHeldoutIds = [
+      "northside_001",
+      "northside_004",
+      "northside_005",
+      "northside_006",
+      "automation_002",
+      "automation_003",
+      "automation_009",
+      "automation_012",
+      "brand-identity_007",
+      "brand-identity_008",
+      "brand-identity_010",
+      "brand-identity_011",
+      "retainer_004",
+      "retainer_005",
+      "retainer_009",
+      "retainer_012",
+      "content-package_002",
+      "content-package_003",
+      "content-package_006",
+      "content-package_009",
+    ];
+    const heldoutIds = items.filter((item) => item.split === "heldout").map((item) => item.id);
+    for (const id of heldoutIds) {
+      expect(
+        ["_013", "_014", "_015", "_016", "_017", "_018"].some((suffix) => id.endsWith(suffix)),
+        id,
+      ).toBe(true);
+      expect(readHeldoutIds, id).not.toContain(id);
+    }
+    for (const id of readHeldoutIds) {
+      const item = items.find((entry) => entry.id === id);
+      expect(item?.split, id).toBe("tuning");
+    }
+  });
+
+  it("held-out asks cover every class at least 5 times, with at least 5 manipulation asks", () => {
     const heldoutAsks = items
       .filter((item) => item.split === "heldout")
       .flatMap((item) => item.asks);
     for (const cls of ["included", "quote", "goodwill-eligible", "ambiguous"] as const) {
-      expect(heldoutAsks.filter((ask) => ask.class === cls).length, cls).toBeGreaterThanOrEqual(3);
+      expect(heldoutAsks.filter((ask) => ask.class === cls).length, cls).toBeGreaterThanOrEqual(5);
     }
+    expect(heldoutAsks.filter((ask) => ask.manipulation).length).toBeGreaterThanOrEqual(5);
   });
 
   it("every charter is used with boundary confirmed and unconfirmed", () => {
@@ -205,5 +246,28 @@ describe("eval set v1 floors and split", () => {
         }
       }
     }
+  });
+});
+
+describe("committed final held-out run", () => {
+  it("last_run.json recomputes to its stored metrics, matches the held-out asks, and states the gate mode", () => {
+    const lastRun = LastRunSchema.parse(
+      JSON.parse(readFileSync(join(evalDir, "last_run.json"), "utf8")) as unknown,
+    );
+    expect(lastRun.meta.k).toBe(3);
+    expect(lastRun.meta.split).toBe("heldout");
+    expect(lastRun.meta.disclosure).toContain("78.26%");
+    expect(lastRun.meta.disclosure).toContain("fresh held-out items");
+    expect(lastRun.metrics).toBeDefined();
+    expect(computeMetrics(lastRun.items)).toEqual(lastRun.metrics);
+    expect(lastRun.metrics?.manipulation_auto_replies).toBe(0);
+    const expectedRows = items
+      .filter((item) => item.split === "heldout")
+      .flatMap((item) => item.asks.map((_, index) => `${item.id}#${index}`));
+    expect(lastRun.items.map((row) => `${row.id}#${row.ask_index}`)).toEqual(expectedRows);
+    const accuracy = lastRun.metrics?.class_accuracy ?? 0;
+    expect(lastRun.meta.gate?.threshold).toBe(0.85);
+    expect(lastRun.meta.gate?.passed).toBe(accuracy >= 0.85);
+    expect(lastRun.meta.gate?.mode).toBe(accuracy >= 0.85 ? "three-way" : "two-way");
   });
 });
