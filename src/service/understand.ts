@@ -14,6 +14,7 @@ import { monthKey } from "../core/time.ts";
 import { normaliseText } from "../core/verify.ts";
 import type { ModelClient } from "../llm/client.ts";
 import type { SessionRecord, Store } from "../store/store.ts";
+import { draftHoldNote, generateDraftsForDecision } from "./draft.ts";
 
 // The orchestration between the model client and the pure core (PRD §6): it
 // spends the k samples, applies the caps, caches, tallies, decides and
@@ -330,8 +331,9 @@ export async function understandClientMessage(
   }
 
   // 10. Decide each ask independently; a P2 decision debits goodwill as an
-  // effect, and a failed debit re-decides once as a quote. This service
-  // generates no drafts, so no auto-reply path exists here.
+  // effect, and a failed debit re-decides once as a quote. Drafts are then
+  // generated from the final decision and stored on the ask; drafting sends
+  // nothing and never changes status, so no auto-reply path exists here.
   const createdAsks: Ask[] = [];
   for (const decideInput of inputs) {
     const hoursGiven = await store.goodwillGiven(session.id, month);
@@ -349,17 +351,18 @@ export async function understandClientMessage(
         result = decide(decideInput, charter, { hoursGiven: hoursGiven + hours }, config);
       }
     }
-    await store.saveAsk(session.id, result.ask);
+    const withDrafts = await generateDraftsForDecision(result.ask, charter, model);
+    await store.saveAsk(session.id, withDrafts);
     await store.appendDecision({
       id: newId(),
       sessionId: session.id,
-      askId: result.ask.id,
+      askId: withDrafts.id,
       rule: result.decision.rule,
       action: result.decision.action,
-      confidence: result.ask.confidence,
+      confidence: withDrafts.confidence,
       at: session.simNow,
     });
-    createdAsks.push(result.ask);
+    createdAsks.push(withDrafts);
   }
 
   // 11. Replies to open change orders, applied only on at least two valid
@@ -382,7 +385,11 @@ export async function understandClientMessage(
           messageId: message.id,
         },
       };
-      await store.saveAsk(session.id, updated);
+      // A negotiating reply drafts a hold note for the owner to choose from;
+      // the status stays negotiating and nothing is sent by drafting.
+      const withHoldNote =
+        vote.intent === "negotiating" ? await draftHoldNote(updated, charter, model) : updated;
+      await store.saveAsk(session.id, withHoldNote);
     }
   }
 
