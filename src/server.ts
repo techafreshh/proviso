@@ -6,7 +6,19 @@ import { createApp } from "./http/app.ts";
 import { SqliteStore } from "./store/sqlite.ts";
 
 const store = new SqliteStore(process.env.PROVISO_DB_PATH ?? ":memory:");
-const app = createApp({ store });
+const lastRunPath = fileURLToPath(new URL("../eval/last_run.json", import.meta.url));
+const app = createApp({
+  store,
+  // Read fresh on every accuracy request so a newly written or removed
+  // eval/last_run.json is reflected immediately.
+  loadLastRun: async () => {
+    try {
+      return await readFile(lastRunPath, "utf8");
+    } catch {
+      return null;
+    }
+  },
+});
 
 export function parsePort(value: string | undefined): number {
   const rawPort = Number.parseInt(value ?? "", 10);
