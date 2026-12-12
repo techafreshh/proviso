@@ -224,7 +224,10 @@ export function Inbox({ view }: { view: InboxView }) {
   const composer = composerState(composerText);
 
   async function send(text: string, source: "composer" | "chip") {
-    if (pending) {
+    // Never start a send while a reset is in flight (or vice versa in
+    // handleReset): the later response would overwrite the earlier one
+    // with stale state.
+    if (pending || resetting) {
       return;
     }
     setPending(true);
@@ -247,7 +250,7 @@ export function Inbox({ view }: { view: InboxView }) {
   }
 
   async function handleReset() {
-    if (resetting) {
+    if (resetting || pending) {
       return;
     }
     setResetting(true);
@@ -325,7 +328,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <button
               key={chip}
               type="button"
-              disabled={pending}
+              disabled={pending || resetting}
               onClick={() => void send(chip, "chip")}
               className="min-h-11 rounded-full border border-neutral-300 bg-white px-3 text-sm text-neutral-800 disabled:opacity-50"
             >
@@ -344,7 +347,7 @@ export function Inbox({ view }: { view: InboxView }) {
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (composer.canSubmit && !pending) {
+            if (composer.canSubmit && !pending && !resetting) {
               void send(composerText, "composer");
             }
           }}
@@ -356,7 +359,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <textarea
               id="proviso-composer"
               value={composerText}
-              disabled={pending}
+              disabled={pending || resetting}
               onChange={(event) => setComposerText(event.target.value)}
               placeholder="Ask for something new…"
               rows={2}
@@ -381,7 +384,7 @@ export function Inbox({ view }: { view: InboxView }) {
           </div>
           <button
             type="submit"
-            disabled={pending || !composer.canSubmit}
+            disabled={pending || resetting || !composer.canSubmit}
             className="min-h-11 min-w-11 rounded-full bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-40"
           >
             Send
@@ -394,6 +397,7 @@ export function Inbox({ view }: { view: InboxView }) {
           state={state}
           onReset={() => void handleReset()}
           resetting={resetting}
+          pending={pending}
           resetError={resetError}
         />
         <PolicyPanel state={state} />

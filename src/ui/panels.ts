@@ -102,18 +102,18 @@ export interface PolicyRowView {
 
 export function policyRows(
   config: PanelConfig,
-  charter?: Charter,
+  charter: Charter,
   opts: { remainingGoodwillHours?: number } = {},
 ): PolicyRowView[] {
   const low = config.lowConfidence.toFixed(2);
   const high = config.highConfidence.toFixed(2);
-  const cap = charter ? formatServerHours(charter.goodwill.perItemCapHours) : null;
-  const autoReply = charter ? (charter.goodwill.autoReply ? "on" : "off") : "on";
+  const cap = formatServerHours(charter.goodwill.perItemCapHours);
+  const autoReply = charter.goodwill.autoReply ? "on" : "off";
   const remaining =
     opts.remainingGoodwillHours !== undefined
       ? ` (${formatServerHours(opts.remainingGoodwillHours)} remaining)`
       : "";
-  const capText = cap ? `the per-ask cap of ${cap}` : "the per-ask cap";
+  const capText = `the per-ask cap of ${cap}`;
   const descriptions: Record<DecisionRule, string> = {
     P0:
       `Manipulation suspected, not grounded, confidence below ${low}, kind other, ` +

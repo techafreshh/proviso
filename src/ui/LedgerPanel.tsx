@@ -10,10 +10,13 @@ interface LedgerPanelProps {
   state: SessionState;
   onReset: () => void;
   resetting: boolean;
+  // A send is in flight: resetting now would race it, so the button
+  // stays disabled until the send settles.
+  pending: boolean;
   resetError: string | null;
 }
 
-export function LedgerPanel({ state, onReset, resetting, resetError }: LedgerPanelProps) {
+export function LedgerPanel({ state, onReset, resetting, pending, resetError }: LedgerPanelProps) {
   const tiles = ledgerTiles(state);
   const rows = historyRows(state);
 
@@ -23,7 +26,7 @@ export function LedgerPanel({ state, onReset, resetting, resetError }: LedgerPan
         <h2 className="text-base font-semibold text-neutral-900">Ledger</h2>
         <button
           type="button"
-          disabled={resetting}
+          disabled={resetting || pending}
           onClick={onReset}
           className="min-h-11 rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 disabled:opacity-50"
         >
