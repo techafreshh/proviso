@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Ask } from "../core/schemas.ts";
 import { postAskAction, type SessionState } from "./api.ts";
 import {
+  charterItemEntries,
   estimateText,
   isLowConfidence,
   partitionQueues,
@@ -334,8 +335,8 @@ function AskCard({ ask, state, onAction }: AskCardProps) {
             value={resolveItem}
             onChange={(event) => setResolveItem(event.target.value)}
           >
-            {charter.rateCard.items.map((item) => (
-              <option key={item.name} value={item.name}>
+            {charterItemEntries(charter.rateCard.items).map((item) => (
+              <option key={item.key} value={item.name}>
                 {item.name}
               </option>
             ))}

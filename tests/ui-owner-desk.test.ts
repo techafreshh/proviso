@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Ask, Charter, DraftRecord } from "../src/core/schemas.ts";
 import {
   buildCharterPatch,
+  charterItemEntries,
+  charterSettingsKey,
   estimateText,
   formatHours,
   formatMoney,
@@ -157,6 +159,32 @@ describe("scopeLinesForAsk", () => {
     expect(scope.verified[0]?.kind).toBe("exclusion");
     expect(scope.dropped).toEqual(["an invented line that matches nothing"]);
   });
+
+  it("deduplicates repeated dropped citations", () => {
+    const ask = makeAsk({
+      clauses: [
+        { id: null, quote: "no such line", verified: false },
+        { id: null, quote: "no such line", verified: false },
+        { id: null, quote: "another invented line", verified: false },
+      ],
+    });
+    expect(scopeLinesForAsk(ask, makeCharter()).dropped).toEqual([
+      "no such line",
+      "another invented line",
+    ]);
+  });
+});
+
+describe("charterSettingsKey", () => {
+  it("is equal for a freshly parsed equal charter and differs on a real settings change", () => {
+    const charter = makeCharter();
+    const reparsed = JSON.parse(JSON.stringify(charter)) as Charter;
+    expect(reparsed).not.toBe(charter);
+    expect(charterSettingsKey(reparsed)).toBe(charterSettingsKey(charter));
+    const changed = makeCharter();
+    changed.rateCard = { ...changed.rateCard, hourlyRate: 80 };
+    expect(charterSettingsKey(changed)).not.toBe(charterSettingsKey(charter));
+  });
 });
 
 describe("money and hours formatting", () => {
@@ -171,6 +199,21 @@ describe("money and hours formatting", () => {
   it("renders the stored estimate with its basis, never recomputed", () => {
     expect(estimateText(makeAsk(), "USD")).toBe("Estimate: $600 (10h, basis: rate_card)");
     expect(estimateText(makeAsk({ estimate: null }), "USD")).toBeNull();
+  });
+});
+
+describe("charterItemEntries", () => {
+  it("gives repeated names unique keys and position-based ids, keeping hours separate", () => {
+    const entries = charterItemEntries([
+      { name: "Blog setup, no posts", hours: 10 },
+      { name: "Blog setup, no posts", hours: 4 },
+    ]);
+    expect(entries.map((entry) => entry.key)).toEqual([
+      "Blog setup, no posts",
+      "Blog setup, no posts#1",
+    ]);
+    expect(entries.map((entry) => entry.position)).toEqual(["0", "1"]);
+    expect(entries.map((entry) => entry.hours)).toEqual([10, 4]);
   });
 });
 

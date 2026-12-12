@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Charter } from "../core/schemas.ts";
 import { patchCharterRequest, type SessionState } from "./api.ts";
-import { buildCharterPatch } from "./lib.ts";
+import { buildCharterPatch, charterItemEntries, charterSettingsKey } from "./lib.ts";
 
 // Charter panel (PRD F16): clauses with source lines and verification marks,
 // plus the editable settings — hourly rate, rate-card item hours, goodwill
@@ -21,8 +21,12 @@ function parseNonNegative(text: string): number | null {
 export function CharterPanel({ state, onState }: CharterPanelProps) {
   const { charter } = state;
   const [hourlyRate, setHourlyRate] = useState(String(charter.rateCard.hourlyRate));
+  // Item hours are keyed by index, not name: names may repeat or contain
+  // characters that are invalid in DOM ids.
   const [itemHours, setItemHours] = useState<Record<string, string>>(() =>
-    Object.fromEntries(charter.rateCard.items.map((item) => [item.name, String(item.hours)])),
+    Object.fromEntries(
+      charter.rateCard.items.map((item, index) => [String(index), String(item.hours)]),
+    ),
   );
   const [goodwillHours, setGoodwillHours] = useState(String(charter.goodwill.hoursPerMonth));
   const [perAskCap, setPerAskCap] = useState(String(charter.goodwill.perItemCapHours));
@@ -30,26 +34,35 @@ export function CharterPanel({ state, onState }: CharterPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Resync the form from the server's charter whenever it changes (initial
-  // load and after a successful save both arrive as a new state object).
+  // Resync only when the serialized settings actually change. Keying on the
+  // charter object would reset in-progress edits on every state replacement
+  // (each owner-desk action returns a freshly parsed charter).
+  const settingsKey = charterSettingsKey(charter);
   useEffect(() => {
-    setHourlyRate(String(charter.rateCard.hourlyRate));
+    const parsed = JSON.parse(settingsKey) as {
+      rateCard: Charter["rateCard"];
+      goodwill: Charter["goodwill"];
+    };
+    setHourlyRate(String(parsed.rateCard.hourlyRate));
     setItemHours(
-      Object.fromEntries(charter.rateCard.items.map((item) => [item.name, String(item.hours)])),
+      Object.fromEntries(
+        parsed.rateCard.items.map((item, index) => [String(index), String(item.hours)]),
+      ),
     );
-    setGoodwillHours(String(charter.goodwill.hoursPerMonth));
-    setPerAskCap(String(charter.goodwill.perItemCapHours));
-    setAutoReply(charter.goodwill.autoReply);
-  }, [charter]);
+    setGoodwillHours(String(parsed.goodwill.hoursPerMonth));
+    setPerAskCap(String(parsed.goodwill.perItemCapHours));
+    setAutoReply(parsed.goodwill.autoReply);
+    setError(null);
+  }, [settingsKey]);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
     const parsedRate = parseNonNegative(hourlyRate);
     const parsedGoodwill = parseNonNegative(goodwillHours);
     const parsedCap = parseNonNegative(perAskCap);
-    const parsedItems = charter.rateCard.items.map((item) => ({
+    const parsedItems = charter.rateCard.items.map((item, index) => ({
       name: item.name,
-      hours: parseNonNegative(itemHours[item.name] ?? ""),
+      hours: parseNonNegative(itemHours[String(index)] ?? ""),
     }));
     if (
       parsedRate === null ||
@@ -85,6 +98,7 @@ export function CharterPanel({ state, onState }: CharterPanelProps) {
 
   const inputClass =
     "mt-1 w-full rounded-md border border-neutral-300 px-2 py-1.5 text-sm disabled:opacity-50";
+  const itemEntries = charterItemEntries(charter.rateCard.items);
 
   return (
     <section aria-label="Charter" className="flex flex-col gap-6">
@@ -144,20 +158,20 @@ export function CharterPanel({ state, onState }: CharterPanelProps) {
 
         <div className="flex flex-col gap-3">
           <p className="text-sm font-medium text-neutral-800">Rate-card item hours</p>
-          {charter.rateCard.items.map((item) => (
-            <div key={item.name}>
-              <label htmlFor={`charter-item-${item.name}`} className="text-sm text-neutral-700">
+          {itemEntries.map((item) => (
+            <div key={item.key}>
+              <label htmlFor={`charter-item-${item.position}`} className="text-sm text-neutral-700">
                 {item.name} hours
               </label>
               <input
-                id={`charter-item-${item.name}`}
+                id={`charter-item-${item.position}`}
                 type="number"
                 step="any"
                 min="0"
                 className={inputClass}
-                value={itemHours[item.name] ?? ""}
+                value={itemHours[item.position] ?? ""}
                 onChange={(event) =>
-                  setItemHours((prev) => ({ ...prev, [item.name]: event.target.value }))
+                  setItemHours((prev) => ({ ...prev, [item.position]: event.target.value }))
                 }
               />
             </div>

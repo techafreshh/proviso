@@ -1,4 +1,4 @@
-import type { Ask, Charter, ClauseKind, DraftRecord } from "../core/schemas.ts";
+import type { Ask, Charter, ClauseKind, DraftRecord, RateCardItem } from "../core/schemas.ts";
 
 // Pure projections of Ask/Charter for the owner desk (PRD F10/F16). No DOM,
 // no I/O, and never a decision: prices and balances come from the server and
@@ -87,9 +87,13 @@ export function scopeLinesForAsk(ask: Ask, charter: Charter): AskScopeLines {
   const verified: ScopeLine[] = [];
   const dropped: string[] = [];
   const seen = new Set<string>();
+  const droppedSeen = new Set<string>();
   for (const entry of ask.clauses) {
     if (!entry.verified) {
-      dropped.push(entry.quote);
+      if (!droppedSeen.has(entry.quote)) {
+        droppedSeen.add(entry.quote);
+        dropped.push(entry.quote);
+      }
       continue;
     }
     const clause =
@@ -154,6 +158,37 @@ export interface CharterFormValues {
   goodwillHoursPerMonth: number;
   perItemCapHours: number;
   autoReply: boolean;
+}
+
+// Stable identity for the editable charter settings: two freshly parsed
+// states with equal rate-card/goodwill values share a key, so the charter
+// form resyncs only on a real settings change, never on an identity-only
+// state replacement (e.g. after an owner-desk action).
+export function charterSettingsKey(charter: Pick<Charter, "rateCard" | "goodwill">): string {
+  return JSON.stringify({ rateCard: charter.rateCard, goodwill: charter.goodwill });
+}
+
+export interface CharterItemEntry extends RateCardItem {
+  // Unique even when an item name repeats: the plain name for the first
+  // occurrence, `name#n` for later ones.
+  key: string;
+  // Position-based suffix for DOM ids and form state, since item names may
+  // repeat or contain characters that are invalid in ids.
+  position: string;
+}
+
+export function charterItemEntries(items: RateCardItem[]): CharterItemEntry[] {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const occurrence = seen.get(item.name) ?? 0;
+    seen.set(item.name, occurrence + 1);
+    return {
+      name: item.name,
+      hours: item.hours,
+      key: occurrence === 0 ? item.name : `${item.name}#${occurrence}`,
+      position: String(index),
+    };
+  });
 }
 
 // The camelCase body patchCharter in src/service/owner-actions.ts accepts.
