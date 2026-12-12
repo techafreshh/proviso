@@ -13,6 +13,8 @@ export type {
   ClauseKind,
   ClauseOrigin,
   ClientMessage,
+  ClientReply,
+  ClientReplyCounter,
   Decision,
   DecisionAction,
   DecisionRule,

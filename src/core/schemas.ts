@@ -145,6 +145,22 @@ export const DraftRecordSchema = z.object({
 });
 export type DraftRecord = z.infer<typeof DraftRecordSchema>;
 
+// A client's answer to an open change order (PRD F3): intent plus any counter
+// on price, scope or timing. Recorded on the ask it answers.
+export const ClientReplyCounterSchema = z.object({
+  price: z.enum(["lower", "higher"]).nullable(),
+  scope: z.string().nullable(),
+  timing: z.string().nullable(),
+});
+export type ClientReplyCounter = z.infer<typeof ClientReplyCounterSchema>;
+
+export const ClientReplySchema = z.object({
+  intent: z.enum(["accepted", "declined", "negotiating"]),
+  counter: ClientReplyCounterSchema.nullable(),
+  messageId: z.string().min(1),
+});
+export type ClientReply = z.infer<typeof ClientReplySchema>;
+
 export const AskStatusSchema = z.enum([
   "flagged",
   "quoted",
@@ -177,6 +193,8 @@ export const AskSchema = z.object({
   decision: DecisionSchema.nullable(),
   status: AskStatusSchema,
   drafts: z.array(DraftRecordSchema),
+  // Optional so records stored before reply detection parse unchanged.
+  clientReply: ClientReplySchema.nullable().optional(),
 });
 export type Ask = z.infer<typeof AskSchema>;
 
@@ -226,13 +244,7 @@ export type UnderstandAsk = z.infer<typeof UnderstandAskSchema>;
 export const UnderstandReplySchema = z.object({
   change_order_id: z.string(),
   intent: z.enum(["accepted", "declined", "negotiating"]),
-  counter: z
-    .object({
-      price: z.enum(["lower", "higher"]).nullable(),
-      scope: z.string().nullable(),
-      timing: z.string().nullable(),
-    })
-    .nullable(),
+  counter: ClientReplyCounterSchema.nullable(),
 });
 export type UnderstandReply = z.infer<typeof UnderstandReplySchema>;
 
