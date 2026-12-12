@@ -457,6 +457,144 @@ describe("proviso eval (scripted live client)", () => {
     expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
   });
 
+  async function partialHeldoutRun(cwd: string) {
+    const first = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+      ],
+      { now: 0 },
+    );
+    expect(first.code).toBe(1);
+    return first;
+  }
+
+  function writeSet(cwd: string, entries: Array<Record<string, unknown>>) {
+    writeFileSync(
+      join(cwd, "eval/set.jsonl"),
+      `${entries.map((entry) => JSON.stringify(entry)).join("\n")}\n`,
+    );
+  }
+
+  it("resume after editing only the message text exits 2 naming the stale run files, zero fetch calls", async () => {
+    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+    await partialHeldoutRun(cwd);
+    writeSet(cwd, [
+      { ...quoteBlogHeldout, message: "Can you also add a blog with 3 posts, please?" },
+      quotePageHeldout,
+    ]);
+    const second = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(second.code).toBe(2);
+    expect(second.fetchCalls).toBe(0);
+    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
+    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
+    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+  });
+
+  it("resume after editing only boundary, ask text/kind, or charter clause text exits 2, zero fetch calls", async () => {
+    const mutations: Array<(cwd: string) => void> = [
+      (cwd) =>
+        writeSet(cwd, [{ ...quoteBlogHeldout, boundary_confirmed: false }, quotePageHeldout]),
+      (cwd) =>
+        writeSet(cwd, [
+          {
+            ...quoteBlogHeldout,
+            asks: [{ ...quoteBlogHeldout.asks[0], text: "add a blog with 5 posts" }],
+          },
+          quotePageHeldout,
+        ]),
+      (cwd) =>
+        writeSet(cwd, [
+          {
+            ...quoteBlogHeldout,
+            asks: [{ ...quoteBlogHeldout.asks[0], kind: "revision" }],
+          },
+          quotePageHeldout,
+        ]),
+      (cwd) => {
+        const charterPath = join(cwd, "eval/charters/northside.json");
+        const charter = JSON.parse(readFileSync(charterPath, "utf8")) as {
+          clauses: Array<Record<string, unknown>>;
+        };
+        (charter.clauses[0] as Record<string, unknown>).text = "Edited clause text.";
+        writeFileSync(charterPath, JSON.stringify(charter));
+      },
+    ];
+    for (const mutate of mutations) {
+      const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+      await partialHeldoutRun(cwd);
+      mutate(cwd);
+      const second = await evalCli(
+        ["eval", "--split", "heldout"],
+        cwd,
+        liveEnv,
+        [
+          okResponse(understandPayload(quotePageAsk)),
+          okResponse(understandPayload(quotePageAsk)),
+          okResponse(understandPayload(quotePageAsk)),
+        ],
+        { now: 0 },
+      );
+      expect(second.code).toBe(2);
+      expect(second.fetchCalls).toBe(0);
+      expect(second.stderr).toContain("eval/runs/heldout.meta.json");
+      expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+    }
+  });
+
+  it("legacy sidecar without an inputs fingerprint is refused on resume, zero fetch calls", async () => {
+    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+    await partialHeldoutRun(cwd);
+    const metaPath = join(cwd, "eval/runs/heldout.meta.json");
+    const meta = JSON.parse(readFileSync(metaPath, "utf8")) as Record<string, unknown>;
+    delete meta.inputs_fingerprint;
+    writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
+    const second = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(second.code).toBe(2);
+    expect(second.fetchCalls).toBe(0);
+    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
+    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+  });
+
+  it("duplicate charter id in eval/charters exits 2 before any model call", async () => {
+    const cwd = makeTree([quoteBlogHeldout]);
+    writeFileSync(join(cwd, "eval/charters/copy.json"), JSON.stringify(northsideCharter));
+    const result = await evalCli(["eval", "--split", "heldout"], cwd, liveEnv, [], { now: 0 });
+    expect(result.code).toBe(2);
+    expect(result.fetchCalls).toBe(0);
+    expect(result.stderr).toContain("Duplicate charter id");
+  });
+
   it("junk positional alongside --split exits 2 with zero fetch calls; bare alias still runs", async () => {
     const cwd = makeTree([quoteBlogHeldout]);
     const junk = await evalCli(

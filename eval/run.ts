@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
@@ -51,8 +52,43 @@ const RunMetaSidecarSchema = z.object({
   split: z.enum(["tuning", "heldout"]),
   started_at: z.string().min(1),
   commit: z.string().min(1),
+  // Optional only so a legacy sidecar yields a specific stale-run error
+  // below instead of a generic schema failure. New runs always write it.
+  inputs_fingerprint: z.string().min(1).optional(),
 });
 type RunMetaSidecar = z.infer<typeof RunMetaSidecarSchema>;
+
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value) ?? "null";
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((entry) => stableStringify(entry)).join(",")}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, entry]) => entry !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([key, entry]) => `${JSON.stringify(key)}:${stableStringify(entry)}`).join(",")}}`;
+}
+
+// Fingerprint of everything a run's rows were scored from: the split's
+// items (message, boundary flag, ask text/kind and labels) and the full
+// charters they reference (clause text and sourceQuotes included). Any
+// edit to those inputs between an interrupted run and its resume changes
+// the hash, so mixed input versions can never finish one gate file.
+export function computeRunFingerprint(
+  split: EvalSplit,
+  splitItems: readonly EvalItem[],
+  charters: ReadonlyMap<string, Charter>,
+): string {
+  const charterIds = [...new Set(splitItems.map((item) => item.charter_id))].sort();
+  const payload = {
+    split,
+    items: [...splitItems].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+    charters: Object.fromEntries(charterIds.map((id) => [id, charters.get(id) ?? null])),
+  };
+  return createHash("sha256").update(stableStringify(payload)).digest("hex");
+}
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
@@ -165,6 +201,13 @@ async function loadEvalData(evalDir: string): Promise<LoadedEval> {
         "invalid_input",
         2,
         `Charter file "${file}" is not a valid charter.`,
+      );
+    }
+    if (charters.has(result.data.id)) {
+      throw new EvalUsageError(
+        "invalid_input",
+        2,
+        `Duplicate charter id "${result.data.id}" in eval/charters/ (file "${file}").`,
       );
     }
     charters.set(result.data.id, result.data);
@@ -392,9 +435,12 @@ export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<Eval
       : (env.PROVISO_MODEL ?? "").trim() || DEFAULT_MODEL_ID;
 
   // Resume integrity, checked before any model call: stored rows must
-  // match the current labels and prices, and the sidecar must record this
-  // run's model/k/temperature. A mismatch (model switch, edited set) is
-  // refused instead of finishing a gate file from mixed results.
+  // match the current labels and prices, the sidecar must record this
+  // run's model/k/temperature, and its inputs fingerprint must hash to
+  // the current set items and charters. A mismatch (model switch, edited
+  // message/boundary/ask/charter) is refused instead of finishing a gate
+  // file from mixed results.
+  const inputsFingerprint = computeRunFingerprint(split, splitItems, charters);
   const completed = await readCompletedRuns(runsPath, split);
   validateCompletedRuns(completed, splitItems, charters, split);
 
@@ -428,6 +474,21 @@ export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<Eval
         `eval/runs/${split}.meta.json records model "${sidecar.model}", k=${sidecar.k}, temperature=${sidecar.temperature} for split "${sidecar.split}", but this run would use model "${model}", k=${CONFIG.k}, temperature=${CONFIG.temperature}.`,
       );
     }
+    if (sidecar.inputs_fingerprint === undefined) {
+      // Legacy sidecar written before fingerprinting: its rows were scored
+      // from inputs nobody recorded, so they cannot be proven to belong to
+      // the current set and charters. Refuse rather than guess.
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.meta.json predates input fingerprinting and records no inputs_fingerprint, so its rows cannot be proven to belong to the current set and charters.`,
+      );
+    }
+    if (sidecar.inputs_fingerprint !== inputsFingerprint) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.meta.json records inputs_fingerprint "${sidecar.inputs_fingerprint}" but the current ${split} items and charters hash to "${inputsFingerprint}".`,
+      );
+    }
   }
   if (sidecar === null) {
     if (completed.size > 0) {
@@ -443,6 +504,7 @@ export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<Eval
       split,
       started_at: new Date(nowMs()).toISOString(),
       commit: await readCommit(cwd),
+      inputs_fingerprint: inputsFingerprint,
     };
     await writeFile(metaPath, `${JSON.stringify(sidecar, null, 2)}\n`, "utf8");
   }
