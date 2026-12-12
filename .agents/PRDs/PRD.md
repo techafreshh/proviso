@@ -352,12 +352,16 @@ The same routes run in two places, each with its own store and its own static se
 | `src/worker.ts` | Cloudflare Workers | D1 | The public URL |
 | `src/server.ts` | Node 22 | `node:sqlite` | Local rehearsal and every factory scenario |
 
-`npm start` runs the Node entry as one foreground process on `$PORT` (default 8787), serves the built client with single-page fallback, and answers `/healthz` with `{"ok":true}`. It needs no key and no Cloudflare account.
+`npm start` runs the Node entry as one foreground process on `$PORT` (default 8787), serves the built client with single-page fallback, and answers `/healthz` with `{"ok":true}`. Without a key in the environment it needs no key and no Cloudflare account.
+
+### Backend selection
+
+Both entries build the model with `createModelClient`: `live` when `OPENROUTER_API_KEY` is present and `PROVISO_LLM` is not `fake`, otherwise `fake`. The Worker reads both from its environment. On `fake`, the state says so and the UI shows a persistent banner: the demo is scripted. The Worker imports `eval/last_run.json` into its bundle, so the Accuracy panel has a number on the public URL.
 
 ### Factory contract
 
 - **The first issue is the walking skeleton.** Template, both entrypoints, `/healthz`, the fake model, the seed, the CI workflow and the deploy workflow.
-- **Every test and every scenario runs with no key.** Tests and the Node entry default to `fake`. The live model is called only by `npx proviso eval`, in the eval issue.
+- **Every test and every scenario runs with no key.** Tests and the Node entry default to `fake`. No test and no factory run calls the live model. Production is different: see "Backend selection" above.
 - **`start` is `npm start`.** One foreground process. It reads `$PORT` and never hardcodes a port.
 - **CI ships in the first issue.** On every pull request: install, lint, type check, tests. The factory gates merges on every check a PR reports.
 - **The API error contract ships in the first issue.** An unknown path under `/api/*` answers 404 in the §10 error shape. Malformed input never produces a 500.
@@ -522,6 +526,8 @@ Every success response is the full state, which is small:
   "config": { "k": 3, "lowConfidence": 0.55, "highConfidence": 0.8, "followupAfterHours": 72 }
 }
 ```
+
+The state also carries `backend`, `live` or `fake`. The UI shows the scripted-demo banner whenever it is `fake`.
 
 Errors have one shape:
 
@@ -928,4 +934,6 @@ The author's. Name, stack and builder are Techa's. So are two config changes mad
 - Two policy rules were added after the first live held-out run: P2 requires a rate-card estimate, so a guess is never given away, and an ungrounded ask has the final class `ambiguous`.
 - The requirement to resume an interrupted eval run was withdrawn at 22:45.
 - Techa chose at 22:38 to fix those two rules and re-run the gate once, with the disclosure in Appendix C.
+- The gate re-run scored 86.96% on the same 20 items at 00:38, so the product is three-way.
+- One operator note was wrong. "The live model is called only by `npx proviso eval`" was meant for tests and factory runs, and it led to a web app that never used the live model. It was corrected at 00:55: production selects its backend as §6 says, the Worker serves the accuracy number, and a scripted demo says so on screen.
 - Drafts contain no numbers at all, not even counts. F9 first rejected only amounts that differed from the estimate. Three review rounds on one issue showed that such a scan cannot be complete, so the author closed the rule at 22:20.

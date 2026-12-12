@@ -23,7 +23,7 @@ Proviso is the scope-creep to change-order agent for freelancers and small agenc
 ## Rules that are not negotiable
 
 1. **Tests never call a live model.** They run on the `fake` backend with recorded fixtures and no key in the environment. A test that needs the network is wrong.
-2. **The live model is called only by `npx proviso eval`.** `OPENROUTER_API_KEY` is present only in some stages. Never print it, never commit it, never write it to a file.
+2. **No test and no factory run calls the live model.** Tests run on the `fake` backend with recorded fixtures and no key in the environment. A test that needs the network is wrong. Production is different: both the Worker and the Node entry select the backend with `createModelClient`, which is `live` when `OPENROUTER_API_KEY` is set and `PROVISO_LLM` is not `fake`. `OPENROUTER_API_KEY` is present only in some stages. Never print it, never commit it, never write it to a file.
 3. **Decisions happen only in `src/core`.** Verification, pricing, confidence and policy are pure functions with no I/O. No model call sits in the decision path.
 4. **No secrets in the repo.** `.dev.vars`, `.env` and `.wrangler/` are gitignored. The Worker reads its key from Cloudflare secrets.
 5. **No code from any other repo by this owner.** The hackathon requires all building inside its window. Do not read or copy from second-brain, Kintsugi, Gatekeep, Chaperone, FOOTING, reins or any other techafreshh repo. Use the scaffold template and npm packages.
