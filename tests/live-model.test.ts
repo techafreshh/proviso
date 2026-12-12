@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FakeModelClient } from "../src/llm/fake.ts";
@@ -525,14 +525,14 @@ describe("createModelClient backend selection", () => {
 
   it("no file under src/ui mentions the key env var", () => {
     const uiDir = join(process.cwd(), "src/ui");
+    let checked = 0;
     for (const file of readdirSync(uiDir, { recursive: true })) {
       const full = join(uiDir, String(file));
-      try {
-        const text = readFileSync(full, "utf8");
-        expect(text, full).not.toContain("OPENROUTER_API_KEY");
-      } catch {
-        // directory entry
-      }
+      if (!statSync(full).isFile()) continue;
+      checked += 1;
+      const text = readFileSync(full, "utf8");
+      expect(text, full).not.toContain("OPENROUTER_API_KEY");
     }
+    expect(checked).toBeGreaterThan(0);
   });
 });
