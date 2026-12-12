@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type EvalItem, EvalItemSchema } from "../eval/score.ts";
+import { computeMetrics, type EvalItem, EvalItemSchema, LastRunSchema } from "../eval/score.ts";
 import { type Charter, CharterSchema } from "../src/core/schemas.ts";
 import { verifyClauses } from "../src/core/verify.ts";
 
@@ -37,6 +37,31 @@ function pairGroups(prefix: string) {
   }
   return groups;
 }
+
+describe("committed eval/last_run.json", () => {
+  const lastRun = LastRunSchema.parse(
+    JSON.parse(readFileSync(join(evalDir, "last_run.json"), "utf8")) as unknown,
+  );
+
+  it("is a held-out live run on the fixed policy, with the disclosure line", () => {
+    expect(lastRun.meta.model).toBe("meta/muse-ember-1.1:free");
+    expect(lastRun.meta.split).toBe("heldout");
+    expect(lastRun.meta.disclosure).toContain("78.26%");
+    expect(lastRun.meta.gate?.threshold).toBe(0.85);
+  });
+
+  it("gate mode and verdict are consistent with the stored class accuracy", () => {
+    expect(lastRun.metrics).toBeDefined();
+    const accuracy = lastRun.metrics?.class_accuracy as number;
+    const expectedMode = accuracy >= 0.85 ? "three-way" : "two-way";
+    expect(lastRun.meta.gate?.mode).toBe(expectedMode);
+    expect(lastRun.meta.gate?.passed).toBe(accuracy >= 0.85);
+  });
+
+  it("stored metrics reproduce exactly from the per-item results", () => {
+    expect(computeMetrics(lastRun.items)).toEqual(lastRun.metrics);
+  });
+});
 
 describe("eval charters", () => {
   it("has at least 5 charters, each a verified full proposal charter", () => {

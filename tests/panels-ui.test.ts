@@ -14,6 +14,7 @@ import {
 } from "../src/ui/api.ts";
 import {
   accuracyDisagreement,
+  accuracyGateLabel,
   accuracyMetricLabel,
   historyRows,
   ledgerTiles,
@@ -213,6 +214,29 @@ describe("accuracy panel data", () => {
     expect(disagreement).not.toBeNull();
     expect(disagreement?.stored).toBeNull();
     expect(disagreement?.recomputed.class_accuracy).toBe(0.6667);
+  });
+
+  it("gate label uses the payload mode verbatim over the derived accuracy", () => {
+    expect(
+      accuracyGateLabel({
+        gate: { threshold: 0.85, passed: true, mode: "three-way" },
+        metrics: { class_accuracy: 0.6667 },
+      }),
+    ).toBe("three-way");
+    expect(
+      accuracyGateLabel({
+        gate: { threshold: 0.85, passed: false, mode: "two-way" },
+        metrics: { class_accuracy: 0.9 },
+      }),
+    ).toBe("two-way (owner confirmation on everything)");
+  });
+
+  it("gate label falls back to deriving the mode from class accuracy at the 0.85 gate", () => {
+    expect(accuracyGateLabel({ metrics: { class_accuracy: 0.6667 } })).toBe(
+      "two-way (owner confirmation on everything)",
+    );
+    expect(accuracyGateLabel({ metrics: { class_accuracy: 0.85 } })).toBe("three-way");
+    expect(accuracyGateLabel({ metrics: { class_accuracy: 0.9 } })).toBe("three-way");
   });
 
   it("a missing run file rejects with the 503 accuracy_unavailable error", async () => {

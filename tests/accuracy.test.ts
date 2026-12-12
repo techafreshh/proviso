@@ -16,6 +16,8 @@ const RUN_FILE = {
     started_at: "2026-01-13T09:12:00Z",
     duration_ms: 12,
     commit: "abc",
+    gate: { threshold: 0.85, passed: false, mode: "two-way" },
+    disclosure: "First run scored 78.26% on these items before the two rules were added.",
   },
   items: [
     { id: "a_1", expected: "quote", predicted: "quote" },
@@ -58,6 +60,39 @@ describe("GET /api/accuracy", () => {
     expect(body.split).toBe("heldout");
     expect(body.startedAt).toBe("2026-01-13T09:12:00Z");
     expect(body.started_at).toBe("2026-01-13T09:12:00Z");
+    expect(body.gate).toEqual({ threshold: 0.85, passed: false, mode: "two-way" });
+    expect(body.disclosure).toBe(
+      "First run scored 78.26% on these items before the two rules were added.",
+    );
+  });
+
+  it("passes gate and disclosure through, and omits them when absent or malformed", () => {
+    const withMeta = scoreLastRunText(JSON.stringify(RUN_FILE));
+    expect(withMeta?.gate).toEqual({ threshold: 0.85, passed: false, mode: "two-way" });
+    expect(withMeta?.disclosure).toBe(
+      "First run scored 78.26% on these items before the two rules were added.",
+    );
+
+    const absent = scoreLastRunText(JSON.stringify({ items: RUN_FILE.items }));
+    expect(absent?.gate).toBeUndefined();
+    expect(absent?.disclosure).toBeUndefined();
+
+    const malformed = scoreLastRunText(
+      JSON.stringify({
+        meta: {
+          gate: { threshold: "0.85", passed: "false", mode: "four-way" },
+          disclosure: "",
+        },
+        items: RUN_FILE.items,
+      }),
+    );
+    expect(malformed?.gate).toBeUndefined();
+    expect(malformed?.disclosure).toBeUndefined();
+
+    const badDisclosure = scoreLastRunText(
+      JSON.stringify({ meta: { disclosure: 42 }, items: RUN_FILE.items }),
+    );
+    expect(badDisclosure?.disclosure).toBeUndefined();
   });
 
   it("scores an ungrounded camelCase item as ambiguous, matching the CLI scorer", async () => {
