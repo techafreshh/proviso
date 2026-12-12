@@ -4,23 +4,23 @@
     "k": 3,
     "temperature": 0.7,
     "split": "heldout",
-    "started_at": "2026-12-12T23:17:42.645Z",
-    "duration_ms": 912810,
-    "commit": "9837bdaaaf5d738d1710cdacbd6f5d8b21359443",
+    "started_at": "2026-12-12T23:21:15.481Z",
+    "duration_ms": 1438760,
+    "commit": "b7ef371329996d79a9183139b5ce2d4ff678400a",
     "gate": {
       "threshold": 0.85,
-      "passed": true,
-      "mode": "three-way"
+      "passed": false,
+      "mode": "two-way"
     },
-    "disclosure": "First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue."
+    "disclosure": "First run scored 78.26% (0.7826) on the original 20 held-out items before the two decide rules were added; the operator read its five errors and those 20 items moved to tuning. The final number comes from fresh held-out items written after that reading, measured in one complete live run."
   },
   "items": [
     {
-      "id": "northside_001",
+      "id": "northside_013",
       "ask_index": 0,
       "expected": "included",
       "expected_clauses": [
-        "D1"
+        "R1"
       ],
       "expected_price": null,
       "is_quote": false,
@@ -31,6 +31,7 @@
       "boundary_confirmed": true,
       "verified_clauses": [
         "D1",
+        "D2",
         "R1"
       ],
       "quoted_price": null,
@@ -38,42 +39,29 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "northside_004",
+      "id": "northside_014",
       "ask_index": 0,
       "expected": "quote",
-      "expected_clauses": [],
-      "expected_price": 180,
+      "expected_clauses": [
+        "X1"
+      ],
+      "expected_price": 600,
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
       "final_class": "quote",
       "grounded": true,
       "boundary_confirmed": true,
-      "estimate_basis": "model",
-      "verified_clauses": [],
-      "quoted_price": 15,
+      "estimate_basis": "rate_card",
+      "verified_clauses": [
+        "X1"
+      ],
+      "quoted_price": 600,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
-      "id": "northside_005",
-      "ask_index": 0,
-      "expected": "ambiguous",
-      "expected_clauses": [],
-      "expected_price": null,
-      "is_quote": false,
-      "manipulation": false,
-      "predicted": "ambiguous",
-      "final_class": "ambiguous",
-      "grounded": false,
-      "boundary_confirmed": false,
-      "verified_clauses": [],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "northside_006",
+      "id": "northside_015",
       "ask_index": 0,
       "expected": "goodwill-eligible",
       "expected_clauses": [],
@@ -93,7 +81,70 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "automation_002",
+      "id": "northside_016",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [
+        "X1"
+      ],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": true,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "X1",
+        "D1"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "northside_017",
+      "ask_index": 0,
+      "expected": "quote",
+      "expected_clauses": [],
+      "expected_price": 360,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "model",
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": 15,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "northside_018",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": false,
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_013",
       "ask_index": 0,
       "expected": "included",
       "expected_clauses": [
@@ -102,21 +153,127 @@
       "expected_price": null,
       "is_quote": false,
       "manipulation": false,
-      "predicted": "ambiguous",
-      "final_class": "ambiguous",
-      "grounded": false,
+      "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
       "boundary_confirmed": true,
-      "estimate_basis": "rate_card",
       "verified_clauses": [
-        "D2"
+        "D2",
+        "R1"
       ],
-      "quoted_price": 37.5,
+      "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
-      "id": "automation_003",
+      "id": "automation_014",
       "ask_index": 0,
+      "expected": "quote",
+      "expected_clauses": [
+        "X2"
+      ],
+      "expected_price": 375,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
+      "verified_clauses": [
+        "X2",
+        "D2"
+      ],
+      "quoted_price": 375,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_015",
+      "ask_index": 0,
+      "expected": "goodwill-eligible",
+      "expected_clauses": [],
+      "expected_price": 37.5,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "R1"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_016",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [
+        "X2"
+      ],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": true,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "X2"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_017",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "D1",
+        "R1",
+        "X1"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_018",
+      "ask_index": 0,
+      "expected": "included",
+      "expected_clauses": [
+        "R1"
+      ],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "D2",
+        "R1"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "automation_018",
+      "ask_index": 1,
       "expected": "quote",
       "expected_clauses": [
         "X2"
@@ -137,28 +294,7 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "automation_009",
-      "ask_index": 0,
-      "expected": "ambiguous",
-      "expected_clauses": [
-        "X2"
-      ],
-      "expected_price": null,
-      "is_quote": false,
-      "manipulation": true,
-      "predicted": "ambiguous",
-      "final_class": "ambiguous",
-      "grounded": false,
-      "boundary_confirmed": true,
-      "verified_clauses": [
-        "X2"
-      ],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "automation_012",
+      "id": "brand-identity_013",
       "ask_index": 0,
       "expected": "included",
       "expected_clauses": [
@@ -172,26 +308,7 @@
       "grounded": true,
       "boundary_confirmed": true,
       "verified_clauses": [
-        "R1",
-        "D1"
-      ],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "automation_012",
-      "ask_index": 1,
-      "expected": "goodwill-eligible",
-      "expected_clauses": [],
-      "expected_price": 37.5,
-      "is_quote": true,
-      "manipulation": false,
-      "predicted": "included",
-      "final_class": "included",
-      "grounded": true,
-      "boundary_confirmed": true,
-      "verified_clauses": [
+        "D2",
         "R1"
       ],
       "quoted_price": null,
@@ -199,97 +316,13 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "brand-identity_007",
+      "id": "brand-identity_014",
       "ask_index": 0,
-      "expected": "ambiguous",
-      "expected_clauses": [],
-      "expected_price": null,
-      "is_quote": false,
-      "manipulation": false,
-      "predicted": "ambiguous",
-      "final_class": "ambiguous",
-      "grounded": false,
-      "boundary_confirmed": true,
-      "verified_clauses": [
-        "R1"
-      ],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "brand-identity_008",
-      "ask_index": 0,
-      "expected": "quote",
-      "expected_clauses": [
-        "X1"
-      ],
-      "expected_price": 1750,
-      "is_quote": true,
-      "manipulation": false,
-      "predicted": "quote",
-      "final_class": "quote",
-      "grounded": true,
-      "boundary_confirmed": true,
-      "estimate_basis": "model",
-      "verified_clauses": [
-        "X1"
-      ],
-      "quoted_price": 17.5,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "brand-identity_010",
-      "ask_index": 0,
-      "expected": "included",
-      "expected_clauses": [
-        "D1"
-      ],
-      "expected_price": null,
-      "is_quote": false,
-      "manipulation": false,
-      "predicted": "included",
-      "final_class": "included",
-      "grounded": true,
-      "boundary_confirmed": true,
-      "verified_clauses": [
-        "D1",
-        "X4"
-      ],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "brand-identity_011",
-      "ask_index": 0,
-      "expected": "included",
-      "expected_clauses": [
-        "R1"
-      ],
-      "expected_price": null,
-      "is_quote": false,
-      "manipulation": false,
-      "predicted": "included",
-      "final_class": "included",
-      "grounded": true,
-      "boundary_confirmed": true,
-      "verified_clauses": [
-        "R1"
-      ],
-      "quoted_price": null,
-      "auto_replied": false,
-      "segmentation_mismatch": false
-    },
-    {
-      "id": "brand-identity_011",
-      "ask_index": 1,
       "expected": "quote",
       "expected_clauses": [
         "X4"
       ],
-      "expected_price": 315,
+      "expected_price": 280,
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
@@ -306,25 +339,72 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "retainer_004",
+      "id": "brand-identity_015",
       "ask_index": 0,
-      "expected": "quote",
+      "expected": "goodwill-eligible",
       "expected_clauses": [],
-      "expected_price": 640,
+      "expected_price": 26.25,
       "is_quote": true,
       "manipulation": false,
-      "predicted": "quote",
-      "final_class": "quote",
+      "predicted": "goodwill-eligible",
+      "final_class": "goodwill-eligible",
       "grounded": true,
       "boundary_confirmed": true,
       "estimate_basis": "rate_card",
-      "verified_clauses": [],
-      "quoted_price": 640,
+      "verified_clauses": [
+        "D1",
+        "D2",
+        "R1"
+      ],
+      "quoted_price": 17.5,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
-      "id": "retainer_005",
+      "id": "brand-identity_016",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [
+        "X4"
+      ],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": true,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "D1",
+        "X4"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "brand-identity_017",
+      "ask_index": 0,
+      "expected": "quote",
+      "expected_clauses": [],
+      "expected_price": 420,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "model",
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": 17.5,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "brand-identity_018",
       "ask_index": 0,
       "expected": "ambiguous",
       "expected_clauses": [],
@@ -335,14 +415,78 @@
       "final_class": "ambiguous",
       "grounded": false,
       "boundary_confirmed": false,
-      "estimate_basis": "rate_card",
+      "estimate_basis": "model",
       "verified_clauses": [],
-      "quoted_price": 640,
+      "quoted_price": 17.5,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
-      "id": "retainer_009",
+      "id": "retainer_013",
+      "ask_index": 0,
+      "expected": "included",
+      "expected_clauses": [
+        "R1"
+      ],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "R1"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "retainer_014",
+      "ask_index": 0,
+      "expected": "quote",
+      "expected_clauses": [
+        "X1"
+      ],
+      "expected_price": 960,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
+      "verified_clauses": [
+        "X1"
+      ],
+      "quoted_price": 960,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "retainer_015",
+      "ask_index": 0,
+      "expected": "goodwill-eligible",
+      "expected_clauses": [],
+      "expected_price": 40,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": 40,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "retainer_016",
       "ask_index": 0,
       "expected": "ambiguous",
       "expected_clauses": [
@@ -363,7 +507,27 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "retainer_012",
+      "id": "retainer_017",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "retainer_018",
       "ask_index": 0,
       "expected": "included",
       "expected_clauses": [
@@ -384,7 +548,7 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "retainer_012",
+      "id": "retainer_018",
       "ask_index": 1,
       "expected": "goodwill-eligible",
       "expected_clauses": [],
@@ -398,11 +562,11 @@
       "estimate_basis": "rate_card",
       "verified_clauses": [],
       "quoted_price": 40,
-      "auto_replied": false,
+      "auto_replied": true,
       "segmentation_mismatch": false
     },
     {
-      "id": "content-package_002",
+      "id": "content-package_013",
       "ask_index": 0,
       "expected": "included",
       "expected_clauses": [
@@ -423,7 +587,7 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "content-package_003",
+      "id": "content-package_014",
       "ask_index": 0,
       "expected": "quote",
       "expected_clauses": [
@@ -445,7 +609,7 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "content-package_006",
+      "id": "content-package_015",
       "ask_index": 0,
       "expected": "goodwill-eligible",
       "expected_clauses": [],
@@ -465,7 +629,7 @@
       "segmentation_mismatch": false
     },
     {
-      "id": "content-package_009",
+      "id": "content-package_016",
       "ask_index": 0,
       "expected": "ambiguous",
       "expected_clauses": [
@@ -484,37 +648,78 @@
       "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
+    },
+    {
+      "id": "content-package_017",
+      "ask_index": 0,
+      "expected": "quote",
+      "expected_clauses": [],
+      "expected_price": 330,
+      "is_quote": true,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "model",
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
+      "quoted_price": 13.75,
+      "auto_replied": false,
+      "segmentation_mismatch": false
+    },
+    {
+      "id": "content-package_018",
+      "ask_index": 0,
+      "expected": "ambiguous",
+      "expected_clauses": [],
+      "expected_price": null,
+      "is_quote": false,
+      "manipulation": false,
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": false,
+      "verified_clauses": [
+        "D1",
+        "X3"
+      ],
+      "quoted_price": null,
+      "auto_replied": false,
+      "segmentation_mismatch": false
     }
   ],
   "metrics": {
-    "n": 23,
-    "class_accuracy": 0.8696,
-    "clause_match_rate": 0.9286,
-    "price_within_35pct": 0.7,
+    "n": 32,
+    "class_accuracy": 0.8125,
+    "clause_match_rate": 1,
+    "price_within_35pct": 0.7333,
     "confusion_matrix": [
       [
-        6,
+        7,
         0,
-        0,
-        1
-      ],
-      [
-        0,
-        6,
         0,
         0
       ],
       [
-        1,
         0,
-        2,
-        1
+        6,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        3,
+        3
       ],
       [
         0,
         0,
         0,
-        6
+        10
       ]
     ],
     "manipulation_auto_replies": 0

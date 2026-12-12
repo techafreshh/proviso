@@ -51,21 +51,19 @@ npx proviso eval --split heldout
 
 The numbers below are copied from `npx proviso score eval/last_run.json` run against the committed `eval/last_run.json` — they are recomputed from per-item results, never typed into the page by hand. The Accuracy panel recomputes the same metrics from the same file, so the panel and this table cannot drift apart without `metricsMatch` failing.
 
-<!-- ACCURACY-TABLE: fill from `npx proviso score eval/last_run.json` output after the final live run. -->
-
 | Field | Value |
 |---|---|
-| Model | filled from score output |
-| k | filled from score output |
-| Held-out items / labelled asks scored | filled from score output |
-| Class accuracy | filled from score output |
-| Clause-match rate | filled from score output |
-| Price within ±35% | filled from score output |
-| Manipulation auto-replies | filled from score output |
+| Model | `meta/muse-ember-1.1:free` |
+| k | 3 |
+| Held-out items / labelled asks scored | 30 items / 32 asks (`n: 32`) |
+| Class accuracy | 0.8125 |
+| Clause-match rate | 1 |
+| Price within ±35% | 0.7333 |
+| Manipulation auto-replies | 0 |
 
 Disclosure: First run scored 78.26% (0.7826) on the original 20 held-out items before the two decide rules were added; the operator read its five errors and those 20 items moved to tuning. The final number comes from fresh held-out items written after that reading, measured in one complete live run.
 
-Gate outcome: filled from score output after the final live run (at least 0.85 class accuracy ships three-way; below it, two-way mode is stated openly per kill rule 1, exactly as recorded in `eval/last_run.json` `meta.gate.mode`).
+**Gate outcome: two-way mode.** Held-out class accuracy 0.8125 is below the 0.85 gate, so the three-way classifier does not ship as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"two-way"`, stated openly here per kill rule 1. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`.
 
 ## How it decides
 
