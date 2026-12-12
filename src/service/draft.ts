@@ -141,10 +141,87 @@ export function plainEstimateText(ask: Ask, charter: Charter, draftType: DraftTy
 }
 
 // Amount tokens are numbers carrying a currency or an hour unit. Bare
-// referential numbers ("3 posts", "two rounds") are not amounts.
-const MONEY_RE =
-  /(?:[$€£¥]\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)|\b(?:USD|EUR|GBP|JPY)\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)|(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:USD|EUR|GBP|JPY|dollars?)\b)/gi;
+// referential numbers ("3 posts", "two rounds") are not amounts. Money
+// tokens keep their currency: a token in any currency other than the
+// charter's differs from the computed estimate even when the number
+// happens to match (prose "€600" invents a price the code never quoted),
+// so the whole draft is rejected rather than deduped against the
+// code-injected line.
+const NUM_PATTERN = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
+const SYMBOL_CURRENCIES: Record<string, string> = { $: "USD", "€": "EUR", "£": "GBP", "¥": "JPY" };
+const WORD_CURRENCIES: Record<string, string> = {
+  dollar: "USD",
+  dollars: "USD",
+  euro: "EUR",
+  euros: "EUR",
+  pound: "GBP",
+  pounds: "GBP",
+  yen: "JPY",
+  buck: "USD",
+  bucks: "USD",
+};
 const HOURS_RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/gi;
+
+function normaliseCurrency(currency: string): string {
+  const trimmed = currency.trim();
+  const symbolCurrency = SYMBOL_CURRENCIES[trimmed];
+  if (symbolCurrency) {
+    return symbolCurrency;
+  }
+  const wordCurrency = WORD_CURRENCIES[trimmed.toLowerCase()];
+  return wordCurrency ?? trimmed.toUpperCase();
+}
+
+function moneyRegex(expectedCurrency: string): RegExp {
+  const codes = ["USD", "EUR", "GBP", "JPY"];
+  const expected = normaliseCurrency(expectedCurrency);
+  if (/^[A-Z]{3}$/.test(expected) && !codes.includes(expected)) {
+    codes.push(expected);
+  }
+  const codePattern = codes.join("|");
+  return new RegExp(
+    `(?:(?<symbolPrefix>[$€£¥])\\s*(?<symbolPrefixAmount>${NUM_PATTERN})|\\b(?<codePrefix>${codePattern})\\s*(?<codePrefixAmount>${NUM_PATTERN})|(?<codeSuffixAmount>${NUM_PATTERN})\\s*(?<codeSuffix>${codePattern}|dollars?|euros?|pounds?|yen|bucks?)\\b|(?<symbolSuffixAmount>${NUM_PATTERN})\\s*(?<symbolSuffix>[$€£¥]))`,
+    "gi",
+  );
+}
+
+interface MoneyToken {
+  value: number;
+  currency: string;
+}
+
+function currencyForWord(word: string): string {
+  return WORD_CURRENCIES[word.toLowerCase()] ?? word.toUpperCase();
+}
+
+function moneyTokens(prose: string, currency: string): MoneyToken[] {
+  const tokens: MoneyToken[] = [];
+  for (const match of prose.matchAll(moneyRegex(currency))) {
+    const groups = match.groups ?? {};
+    let tokenCurrency: string | undefined;
+    let raw: string | undefined;
+    if (groups.symbolPrefix !== undefined) {
+      tokenCurrency = SYMBOL_CURRENCIES[groups.symbolPrefix];
+      raw = groups.symbolPrefixAmount;
+    } else if (groups.codePrefix !== undefined) {
+      tokenCurrency = groups.codePrefix.toUpperCase();
+      raw = groups.codePrefixAmount;
+    } else if (groups.codeSuffix !== undefined) {
+      tokenCurrency = currencyForWord(groups.codeSuffix);
+      raw = groups.codeSuffixAmount;
+    } else if (groups.symbolSuffix !== undefined) {
+      tokenCurrency = SYMBOL_CURRENCIES[groups.symbolSuffix];
+      raw = groups.symbolSuffixAmount;
+    }
+    if (tokenCurrency !== undefined && raw !== undefined) {
+      const value = Number.parseFloat(raw.replace(/,/g, ""));
+      if (Number.isFinite(value)) {
+        tokens.push({ value, currency: tokenCurrency });
+      }
+    }
+  }
+  return tokens;
+}
 
 function tokenValues(re: RegExp, prose: string): number[] {
   const values: number[] = [];
@@ -165,12 +242,18 @@ function closeTo(a: number, b: number): boolean {
 }
 
 // True when the prose carries any amount that differs from the computed
-// estimate, or any amount at all where the draft type carries none (answer,
-// clarifying question, and money in a goodwill note). A matching amount in
-// prose is not a mismatch; code injection still appends the canonical line
-// unless the amount is already fully present.
-export function amountMismatches(prose: string, ask: Ask, draftType: DraftType): boolean {
-  const money = tokenValues(MONEY_RE, prose);
+// estimate, in value or in currency, or any amount at all where the draft
+// type carries none (answer, clarifying question, and money in a goodwill
+// note). A matching amount in the charter currency is not a mismatch;
+// code injection still appends the canonical line unless the amount is
+// already fully present in that currency.
+export function amountMismatches(
+  prose: string,
+  ask: Ask,
+  draftType: DraftType,
+  currency = "USD",
+): boolean {
+  const money = moneyTokens(prose, currency);
   const hours = tokenValues(HOURS_RE, prose);
   if (money.length === 0 && hours.length === 0) {
     return false;
@@ -190,22 +273,17 @@ export function amountMismatches(prose: string, ask: Ask, draftType: DraftType):
   if (!ask.estimate) {
     return true;
   }
-  if (money.some((value) => !closeTo(value, ask.estimate?.price ?? Number.NaN))) {
+  const expectedCurrency = normaliseCurrency(currency);
+  if (
+    money.some(
+      (token) =>
+        token.currency !== expectedCurrency ||
+        !closeTo(token.value, ask.estimate?.price ?? Number.NaN),
+    )
+  ) {
     return true;
   }
   return hours.some((value) => !closeTo(value, ask.estimate?.hours ?? Number.NaN));
-}
-
-export function findAmountMismatches(
-  prose: string | DraftOutput,
-  ask: Ask,
-  draftType: DraftType,
-): boolean {
-  const text =
-    typeof prose === "string"
-      ? prose
-      : [prose.subject ?? "", prose.body, ...prose.bullets].join("\n");
-  return amountMismatches(text, ask, draftType);
 }
 
 function renderModelText(output: DraftOutput): string {
@@ -227,7 +305,7 @@ function renderModelText(output: DraftOutput): string {
   return parts.join("\n");
 }
 
-function shouldAppendLine(line: string, renderedText: string, ask: Ask): boolean {
+function shouldAppendLine(line: string, renderedText: string, ask: Ask, currency: string): boolean {
   const normalisedText = normaliseText(renderedText);
   if (normalisedText.includes(normaliseText(line))) {
     return false;
@@ -235,9 +313,13 @@ function shouldAppendLine(line: string, renderedText: string, ask: Ask): boolean
   if (line.startsWith("Estimate:")) {
     const estimate = ask.estimate;
     if (estimate) {
-      const money = tokenValues(MONEY_RE, renderedText);
+      // Only a token in the charter currency counts as already present:
+      // model-typed "€600" must never suppress the canonical "$600" line.
+      const expectedCurrency = normaliseCurrency(currency);
+      const moneyPresent = moneyTokens(renderedText, currency).some(
+        (token) => token.currency === expectedCurrency && closeTo(token.value, estimate.price),
+      );
       const hours = tokenValues(HOURS_RE, renderedText);
-      const moneyPresent = money.some((value) => closeTo(value, estimate.price));
       const hoursPresent = hours.some((value) => closeTo(value, estimate.hours));
       if (moneyPresent && hoursPresent) {
         return false;
@@ -275,7 +357,7 @@ export function renderDraft(
 ): DraftRecord {
   let text = renderModelText(output);
   for (const line of injectedLines(ask, charter, draftType)) {
-    if (shouldAppendLine(line, text, ask)) {
+    if (shouldAppendLine(line, text, ask, charter.currency)) {
       text = text.length > 0 ? `${text}\n${line}` : line;
     }
   }
@@ -314,7 +396,7 @@ export async function draftForAsk(
     if (prose.trim().length === 0) {
       return { type: draftType, text: plainEstimateText(ask, charter, draftType) };
     }
-    if (amountMismatches(prose, ask, draftType)) {
+    if (amountMismatches(prose, ask, draftType, charter.currency)) {
       return { type: draftType, text: plainEstimateText(ask, charter, draftType), rejected: true };
     }
     return renderDraft(output, ask, charter, draftType);

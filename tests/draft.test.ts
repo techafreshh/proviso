@@ -18,6 +18,7 @@ import {
   formatHours,
   formatMoney,
   plainEstimateText,
+  renderDraft,
 } from "../src/service/draft.ts";
 import { MemoryStore } from "../src/store/memory.ts";
 import { NORTHSIDE_SEED } from "../src/store/seed.ts";
@@ -185,10 +186,27 @@ describe("amount formatting and scanning", () => {
     expect(amountMismatches("About 12h of work.", ask, "change_order")).toBe(true);
     expect(amountMismatches("600 dollars, give or take.", ask, "change_order")).toBe(false);
     expect(amountMismatches("USD 600 in total.", ask, "change_order")).toBe(false);
+    expect(amountMismatches("450 bucks.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("600 bucks.", ask, "change_order")).toBe(false);
+  });
+
+  it("rejects amounts in the wrong currency even when the number matches", () => {
+    const ask = blogAsk();
+    expect(amountMismatches("That will be €600 for 10h.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That would be 450 euros.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be £450.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be £600.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("EUR 600 in total.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be 600€.", ask, "change_order")).toBe(true);
+    // The same value in the charter currency passes.
+    expect(amountMismatches("That will be €600 for 10h.", ask, "change_order", "EUR")).toBe(false);
+    expect(amountMismatches("That will be 600 euros.", ask, "change_order", "EUR")).toBe(false);
+    expect(amountMismatches("That will be $600 for 10h.", ask, "change_order", "EUR")).toBe(true);
   });
 
   it("rejects any money in a goodwill note and any amount in an answer", () => {
     expect(amountMismatches("That would be $30.", footerAsk(), "goodwill_note")).toBe(true);
+    expect(amountMismatches("That would be 30 euros.", footerAsk(), "goodwill_note")).toBe(true);
     expect(amountMismatches("Happy to help, on the house.", footerAsk(), "goodwill_note")).toBe(
       false,
     );
@@ -262,6 +280,30 @@ describe("draftForAsk on the fake model", () => {
     expect(draft.text).not.toContain("$450");
     expect(draft.text).not.toContain("Invented wording");
     expect(draft.text).toBe(plainEstimateText(blogAsk(), NORTHSIDE_SEED, "change_order"));
+  });
+
+  it("rejects wrong-currency prose in favour of the plain estimate", async () => {
+    for (const body of ["That will be €600 for 10h of work.", "That would be 450 euros."]) {
+      const model = new DraftStubModel(() => ({ subject: null, body, bullets: [] }));
+      const draft = await draftForAsk(blogAsk(), NORTHSIDE_SEED, model, "change_order");
+      expect(draft.rejected).toBe(true);
+      expect(draft.text).toContain("Estimate: $600");
+      expect(draft.text).not.toContain("€");
+      expect(draft.text).not.toContain("450 euros");
+      expect(draft.text).toBe(plainEstimateText(blogAsk(), NORTHSIDE_SEED, "change_order"));
+    }
+  });
+
+  it("never lets wrong-currency prose suppress the injected estimate line", () => {
+    // renderDraft sits below the scan; even called directly, a €600 token
+    // must not count as the $600 amount already being present.
+    const rendered = renderDraft(
+      { subject: null, body: "That will be €600 for 10h of work.", bullets: [] },
+      blogAsk(),
+      NORTHSIDE_SEED,
+      "change_order",
+    );
+    expect(rendered.text).toContain("Estimate: $600");
   });
 
   it("falls back to the plain estimate when the model call fails", async () => {
