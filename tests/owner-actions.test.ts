@@ -102,6 +102,13 @@ async function patchState(app: ReturnType<typeof createApp>, cookie: string, bod
   return (await res.json()) as StateBody;
 }
 
+async function getSessionState(app: ReturnType<typeof createApp>, cookie: string) {
+  const res = await app.request("/api/session", { headers: { cookie } });
+  expect(res.status).toBe(200);
+  expect(res.status).not.toBe(500);
+  return (await res.json()) as StateBody;
+}
+
 async function expectError(res: Response, status: number, code?: string) {
   expect(res.status).toBe(status);
   expect(res.status).not.toBe(500);
@@ -460,6 +467,73 @@ describe("charter patch", () => {
       400,
       "invalid_body",
     );
+  });
+});
+
+describe("huge numeric inputs", () => {
+  it("advance with days beyond the date range is 400 and the session stays readable", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    await expectError(
+      await postAction(app, cookie, "/api/session/advance", { days: 1e9 }),
+      400,
+      "invalid_body",
+    );
+    const state = await getSessionState(app, cookie);
+    expect(state.session.simNow).toBe("2026-01-13T09:12:00.000Z");
+  });
+
+  it("resolve quote with overflowing hours is 400 and does not poison the session", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    const flaggedState = await postText(app, cookie, MANIPULATION_MESSAGE);
+    const ask =
+      flaggedState.asks.find((entry) => entry.status === "flagged") ?? flaggedState.asks.at(-1);
+    expect(ask?.status).toBe("flagged");
+
+    await expectError(
+      await postAction(app, cookie, `/api/asks/${ask?.id}/resolve`, {
+        outcome: "quote",
+        itemId: "Blog setup",
+        hours: 1e308,
+      }),
+      400,
+      "invalid_body",
+    );
+    await expectError(
+      await postAction(app, cookie, `/api/asks/${ask?.id}/resolve`, {
+        outcome: "quote",
+        hours: 1e308,
+      }),
+      400,
+      "invalid_body",
+    );
+    const state = await getSessionState(app, cookie);
+    expect(state.asks.find((entry) => entry.id === ask?.id)?.status).toBe("flagged");
+  });
+
+  it("charter patch with an overflowing rate or item hours is 400 and later pricing still works", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    for (const body of [
+      { rate_card: { hourly_rate: 1e308 } },
+      { rate_card: { items: [{ name: "Blog setup", hours: 1e308 }] } },
+    ]) {
+      await expectError(
+        await app.request("/api/charter", {
+          method: "PATCH",
+          headers: { "content-type": "application/json", cookie },
+          body: JSON.stringify(body),
+        }),
+        400,
+        "invalid_body",
+      );
+    }
+    const state = await getSessionState(app, cookie);
+    expect(state.charter.rateCard.hourlyRate).toBe(60);
+    const priced = await postText(app, cookie, BLOG_MESSAGE);
+    expect(priced.asks[0]?.status).toBe("quoted");
+    expect(priced.asks[0]?.estimate?.price).toBe(600);
   });
 });
 

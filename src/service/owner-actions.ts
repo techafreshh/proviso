@@ -1,5 +1,5 @@
 import type { Config } from "../core/config.ts";
-import { priceEstimate } from "../core/price.ts";
+import { MAX_MODEL_HOURS, priceEstimate } from "../core/price.ts";
 import {
   type Ask,
   type Charter,
@@ -58,6 +58,16 @@ const APPROVABLE_STATUSES = new Set<Ask["status"]>([
 
 const MAX_EDIT_CHARS = 2000;
 
+// Bounds on owner-supplied numbers. Without them a finite-but-huge value
+// (e.g. 1e308) overflows price/date arithmetic to Infinity, which JSON
+// stores as null and then fails schema validation on every later read,
+// poisoning the session. Anything past these generous maxima is malformed
+// input (400), never a stored record.
+const MAX_ADVANCE_DAYS = 36_500;
+const MAX_HOURLY_RATE = 10_000;
+const MAX_RATE_CARD_ITEM_HOURS = 1_000;
+const MAX_GOODWILL_HOURS = 1_000;
+
 function invalidBody(message: string): OwnerActionError {
   return new OwnerActionError(400, "invalid_body", message);
 }
@@ -94,6 +104,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+// A computed estimate that overflowed to a non-finite amount must never be
+// persisted: it would serialise as null and poison every later read.
+function assertFiniteEstimate(estimate: Estimate): void {
+  const values = [
+    estimate.hours,
+    estimate.price,
+    ...estimate.items.flatMap((item) => [item.hours, item.price]),
+  ];
+  if (values.some((value) => !Number.isFinite(value))) {
+    throw invalidBody("The computed price is out of range.");
+  }
 }
 
 function slugText(value: string): string {
@@ -315,6 +338,7 @@ export async function negotiateAsk(
   }
 
   const estimate = reducedEstimate(ask, charter);
+  assertFiniteEstimate(estimate);
   const newAsk: Ask = {
     ...ask,
     id: deps.newId(),
@@ -361,7 +385,10 @@ export async function resolveAsk(
   if (itemId !== undefined && typeof itemId !== "string") {
     throw invalidBody("itemId must be a rate-card item name.");
   }
-  if (hours !== undefined && (typeof hours !== "number" || !Number.isFinite(hours) || hours <= 0)) {
+  if (
+    hours !== undefined &&
+    (typeof hours !== "number" || !Number.isFinite(hours) || hours <= 0 || hours > MAX_MODEL_HOURS)
+  ) {
     throw invalidBody("hours must be a positive number.");
   }
 
@@ -431,6 +458,7 @@ export async function resolveAsk(
     estimate = priceEstimate({ askText: ask.text, rateCardItems: [], hoursGuess: null }, charter);
   }
 
+  assertFiniteEstimate(estimate);
   const quoted: Ask = {
     ...ask,
     status: "quoted",
@@ -482,12 +510,22 @@ export async function advanceSessionClock(
   deps: OwnerDeps,
   input: { session: SessionRecord | null; days: unknown },
 ): Promise<{ session: SessionRecord }> {
-  if (typeof input.days !== "number" || !Number.isFinite(input.days) || input.days < 0) {
+  if (
+    typeof input.days !== "number" ||
+    !Number.isFinite(input.days) ||
+    input.days < 0 ||
+    input.days > MAX_ADVANCE_DAYS
+  ) {
     throw invalidBody("days must be a non-negative number.");
   }
   const session = requireSession(input.session);
   const charter = await charterFor(deps, session.id);
-  const newSimNow = advanceDays(session.simNow, input.days);
+  let newSimNow: string;
+  try {
+    newSimNow = advanceDays(session.simNow, input.days);
+  } catch {
+    throw invalidBody("days must be a non-negative number.");
+  }
   await deps.store.setSimNow(session.id, newSimNow);
 
   const asks = await deps.store.listAsks(session.id);
@@ -530,8 +568,8 @@ function fieldOf(record: Record<string, unknown>, snake: string, camel: string):
   return record[snake] !== undefined ? record[snake] : record[camel];
 }
 
-function nonNegativeNumber(value: unknown, field: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+function nonNegativeNumber(value: unknown, field: string, max: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > max) {
     throw invalidBody(`${field} must be a non-negative number.`);
   }
   return value;
@@ -555,12 +593,15 @@ export async function patchCharter(
     }
     const hourlyRaw = fieldOf(rateCardRaw, "hourly_rate", "hourlyRate");
     if (hourlyRaw !== undefined) {
-      hourlyRate = nonNegativeNumber(hourlyRaw, "rate_card.hourly_rate");
+      hourlyRate = nonNegativeNumber(hourlyRaw, "rate_card.hourly_rate", MAX_HOURLY_RATE);
     }
     if (rateCardRaw.items !== undefined) {
       const parsedItems = RateCardItemSchema.array().safeParse(rateCardRaw.items);
       if (!parsedItems.success) {
         throw invalidBody("rate_card.items must be rate-card items with a name and hours.");
+      }
+      if (parsedItems.data.some((item) => item.hours > MAX_RATE_CARD_ITEM_HOURS)) {
+        throw invalidBody("rate_card.items hours are out of range.");
       }
       items = parsedItems.data;
     }
@@ -576,11 +617,15 @@ export async function patchCharter(
     }
     const hoursRaw = fieldOf(goodwillRaw, "hours_per_month", "hoursPerMonth");
     if (hoursRaw !== undefined) {
-      hoursPerMonth = nonNegativeNumber(hoursRaw, "goodwill.hours_per_month");
+      hoursPerMonth = nonNegativeNumber(hoursRaw, "goodwill.hours_per_month", MAX_GOODWILL_HOURS);
     }
     const capRaw = fieldOf(goodwillRaw, "per_item_cap_hours", "perItemCapHours");
     if (capRaw !== undefined) {
-      perItemCapHours = nonNegativeNumber(capRaw, "goodwill.per_item_cap_hours");
+      perItemCapHours = nonNegativeNumber(
+        capRaw,
+        "goodwill.per_item_cap_hours",
+        MAX_GOODWILL_HOURS,
+      );
     }
     const autoRaw = fieldOf(goodwillRaw, "auto_reply", "autoReply");
     if (autoRaw !== undefined) {
@@ -605,6 +650,14 @@ export async function patchCharter(
       autoReply: autoReply ?? charter.goodwill.autoReply,
     },
   };
+  // The merged card must never price an item to a non-finite amount, even
+  // when a newly patched rate meets pre-existing item hours.
+  const pricesOverflow = merged.rateCard.items.some(
+    (item) => !Number.isFinite(item.hours * merged.rateCard.hourlyRate),
+  );
+  if (pricesOverflow) {
+    throw invalidBody("Charter patch is not valid.");
+  }
   const parsed = CharterSchema.safeParse(merged);
   if (!parsed.success) {
     throw invalidBody("Charter patch is not valid.");
