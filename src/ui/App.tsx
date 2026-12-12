@@ -54,9 +54,7 @@ export function App() {
     try {
       setState(await resetSession());
     } catch (err: unknown) {
-      setResetError(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      );
+      setResetError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setResetting(false);
     }
