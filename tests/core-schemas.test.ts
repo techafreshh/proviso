@@ -211,10 +211,23 @@ describe("model wire schemas against recorded fixtures", () => {
   });
 
   it("the draft fixture parses and contains no amounts", () => {
-    for (const output of Object.values(fixtures.draft)) {
+    // The one designated mismatched-amount fixture intentionally invents a
+    // price in prose so the rejection path can be exercised end to end; it
+    // must still be schema-valid, and every other draft stays amount-free.
+    const mismatchedKey = "change_order:add a contact form to the team page";
+    for (const [key, output] of Object.entries(fixtures.draft)) {
       const parsed = DraftOutputSchema.parse(output);
-      expect(parsed.body).not.toMatch(/\d/);
-      expect(parsed.body).not.toMatch(/[$€£]/);
+      expect(parsed).not.toHaveProperty("price");
+      if (key === mismatchedKey) {
+        expect(parsed.body).toContain("$450");
+      } else {
+        expect(parsed.body).not.toMatch(/\d/);
+        expect(parsed.body).not.toMatch(/[$€£]/);
+        expect(parsed.subject ?? "").not.toMatch(/[$€£]/);
+        for (const bullet of parsed.bullets) {
+          expect(bullet).not.toMatch(/[$€£]/);
+        }
+      }
     }
   });
 });
