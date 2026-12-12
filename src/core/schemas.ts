@@ -198,6 +198,12 @@ export const AskSchema = z.object({
   drafts: z.array(DraftRecordSchema),
   // Optional so records stored before reply detection parse unchanged.
   clientReply: ClientReplySchema.nullable().optional(),
+  // Simulated-clock instant the current draft was sent to the client;
+  // absent until an owner action sends it. Drives follow-up eligibility.
+  sentAt: z.string().nullable().optional(),
+  // Set when a nudge has been drafted so a change order is nudged at most
+  // once, even after that nudge draft is consumed by approval.
+  nudgedAt: z.string().nullable().optional(),
 });
 export type Ask = z.infer<typeof AskSchema>;
 
