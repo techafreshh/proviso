@@ -16,5 +16,13 @@
     // @cloudflare/workers-types v5 has no dated subpath; the unversioned entry is correct.
     "types": ["@cloudflare/workers-types", "vite/client"]
   },
-  "include": ["src/worker.ts", "src/http"]
+  "include": [
+    "src/worker.ts",
+    "src/http",
+    "src/store/store.ts",
+    "src/store/seed.ts",
+    "src/store/memory.ts",
+    "src/store/d1.ts",
+    "src/store/mapping.ts"
+  ]
 }
