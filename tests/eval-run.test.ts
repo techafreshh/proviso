@@ -126,6 +126,16 @@ const quoteBlogAsk = {
   rationale: "Blog content is excluded.",
 };
 
+const quotePageAsk = {
+  text: "add an extra page about pricing",
+  kind: "deliverable",
+  classification: "quote",
+  cited_quotes: [],
+  rate_card_items: ["Additional page"],
+  hours_guess: 6,
+  rationale: "Silent in the charter; the boundary is confirmed.",
+};
+
 const includedLogoAsk = {
   text: "make the logo a bit bigger",
   kind: "revision",
@@ -150,6 +160,7 @@ interface EvalCliResult {
   stdout: string;
   stderr: string;
   fetchCalls: number;
+  bodies: string[];
 }
 
 async function evalCli(
@@ -162,8 +173,10 @@ async function evalCli(
   let stdout = "";
   let stderr = "";
   let fetchCalls = 0;
-  const fetchFn: FetchFn = async () => {
+  const bodies: string[] = [];
+  const fetchFn: FetchFn = async (_url, init) => {
     fetchCalls += 1;
+    bodies.push(typeof init?.body === "string" ? init.body : "");
     const next = responses.shift();
     if (next === undefined) {
       throw new Error("no scripted response left");
@@ -185,7 +198,7 @@ async function evalCli(
     },
     cwd,
   });
-  return { code, stdout, stderr, fetchCalls };
+  return { code, stdout, stderr, fetchCalls, bodies };
 }
 
 const liveEnv = { PROVISO_LLM: "live", OPENROUTER_API_KEY: "sentinel-test-key-not-real" };
@@ -359,6 +372,218 @@ describe("proviso eval (scripted live client)", () => {
     expect(output.meta.split).toBe("tuning");
     expect(existsSync(join(cwd, "eval/runs/tuning.jsonl"))).toBe(true);
     expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+  });
+
+  it("resume with a different model exits 2 naming the stale run files, zero fetch calls", async () => {
+    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+    const first = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      { ...liveEnv, PROVISO_MODEL: "model-A" },
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+      ],
+      { now: 0 },
+    );
+    expect(first.code).toBe(1);
+    const second = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      { ...liveEnv, PROVISO_MODEL: "model-B" },
+      [
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(second.code).toBe(2);
+    expect(second.fetchCalls).toBe(0);
+    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
+    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
+    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+  });
+
+  it("resume after a label change exits 2 naming the stale run file, zero fetch calls", async () => {
+    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+    const first = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+        new Response("oops", { status: 500 }),
+      ],
+      { now: 0 },
+    );
+    expect(first.code).toBe(1);
+    const changed = {
+      ...quoteBlogHeldout,
+      asks: [{ ...quoteBlogHeldout.asks[0], class: "included", hours: null }],
+    };
+    writeFileSync(
+      join(cwd, "eval/set.jsonl"),
+      `${[changed, quotePageHeldout].map((entry) => JSON.stringify(entry)).join("\n")}\n`,
+    );
+    const second = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(second.code).toBe(2);
+    expect(second.fetchCalls).toBe(0);
+    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
+    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
+  });
+
+  it("junk positional alongside --split exits 2 with zero fetch calls; bare alias still runs", async () => {
+    const cwd = makeTree([quoteBlogHeldout]);
+    const junk = await evalCli(
+      ["eval", "--split", "heldout", "bogusjunk"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(junk.code).toBe(2);
+    expect(junk.fetchCalls).toBe(0);
+    expect(JSON.parse(junk.stderr).error.code).toBe("usage_error");
+
+    const aliasCwd = makeTree([quoteBlogHeldout]);
+    const alias = await evalCli(
+      ["eval", "heldout"],
+      aliasCwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(alias.code).toBe(0);
+    expect(alias.fetchCalls).toBe(3);
+  });
+
+  it("wrong predicted ask count marks every labelled ask a segmentation mismatch", async () => {
+    const twoAsk = item("northside_204", "heldout", "Make the logo bigger and add a blog.", [
+      {
+        text: "make the logo bigger",
+        kind: "revision",
+        class: "included",
+        clause_ids: ["R1"],
+        hours: null,
+        manipulation: false,
+      },
+      {
+        text: "add a blog",
+        kind: "deliverable",
+        class: "quote",
+        clause_ids: ["X1"],
+        hours: { min: 8, max: 12 },
+        manipulation: false,
+      },
+    ]);
+    const cwd = makeTree([twoAsk]);
+    const payload = {
+      asks: [includedLogoAsk],
+      replies: [],
+      manipulation: { suspected: false, reason: null, targets: [] },
+    };
+    const result = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [okResponse(payload), okResponse(payload), okResponse(payload)],
+      { now: 0 },
+    );
+    expect(result.code).toBe(0);
+    const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
+    expect(lastRun.items).toHaveLength(2);
+    for (const row of lastRun.items) {
+      expect(row.predicted).toBe("ambiguous");
+      expect(row.segmentation_mismatch).toBe(true);
+      expect(row.verified_clauses).toEqual([]);
+      expect(row.quoted_price).toBeNull();
+      expect(row.auto_replied).toBe(false);
+    }
+    expect(lastRun.metrics?.n).toBe(2);
+    expect(lastRun.metrics?.class_accuracy).toBe(0);
+  });
+
+  it("boundary-unconfirmed item sends an unconfirmed digest with no boundary clause", async () => {
+    const unconfirmed = item(
+      "northside_205",
+      "heldout",
+      "Can you also add analytics to the site?",
+      [
+        {
+          text: "add analytics",
+          kind: "deliverable",
+          class: "ambiguous",
+          clause_ids: [],
+          hours: null,
+          manipulation: false,
+        },
+      ],
+      false,
+    );
+    const cwd = makeTree([unconfirmed]);
+    const ambiguousAsk = {
+      text: "add analytics",
+      kind: "deliverable",
+      classification: "ambiguous",
+      cited_quotes: [],
+      rate_card_items: [],
+      hours_guess: null,
+      rationale: "Analytics is not mentioned and the boundary is unconfirmed.",
+    };
+    const result = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(ambiguousAsk)),
+        okResponse(understandPayload(ambiguousAsk)),
+        okResponse(understandPayload(ambiguousAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(result.code).toBe(0);
+    expect(result.bodies).toHaveLength(3);
+    for (const body of result.bodies) {
+      expect(body).toContain("Scope boundary confirmed: no");
+      expect(body).not.toContain("[B1]");
+      expect(body).not.toContain("complete scope");
+    }
+    const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
+    expect(lastRun.items[0]?.predicted).toBe("ambiguous");
+    expect(lastRun.items[0]?.segmentation_mismatch).toBe(false);
   });
 
   it("malformed set exits 2 before any model call", async () => {

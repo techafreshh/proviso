@@ -462,7 +462,9 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
 }
 
 async function runEvalCommand(args: ParsedArgs, deps: CliDeps): Promise<unknown> {
-  rejectExtra(args, ["split"], args.positional.length);
+  // The bare positional split is an alias only when --split is absent; a
+  // positional beside the flag is junk, never silently ignored.
+  rejectExtra(args, ["split"], args.flags.has("split") ? 0 : args.positional.length);
   if (args.positional.length > 1) {
     throw new CliError("usage_error", 2, `Unexpected positional arguments. ${USAGE}`);
   }

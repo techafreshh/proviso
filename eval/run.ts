@@ -215,8 +215,17 @@ async function loadEvalData(evalDir: string): Promise<LoadedEval> {
   return { items, charters };
 }
 
+function staleRunError(split: EvalSplit, detail: string): EvalUsageError {
+  return new EvalUsageError(
+    "invalid_input",
+    2,
+    `Stale eval run: ${detail} Remove eval/runs/${split}.jsonl and eval/runs/${split}.meta.json to start a fresh ${split} run.`,
+  );
+}
+
 async function readCompletedRuns(
   runsPath: string,
+  split: EvalSplit,
 ): Promise<Map<string, { id: string; asks: EvalAskResult[] }>> {
   const completed = new Map<string, { id: string; asks: EvalAskResult[] }>();
   let text: string;
@@ -234,14 +243,96 @@ async function readCompletedRuns(
     try {
       parsed = JSON.parse(trimmed) as unknown;
     } catch {
-      continue;
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.jsonl contains a line that is not valid JSON.`,
+      );
     }
     const result = RunItemSchema.safeParse(parsed);
-    if (result.success && !completed.has(result.data.id)) {
-      completed.set(result.data.id, result.data);
+    if (!result.success) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.jsonl contains a row that is not a valid run item.`,
+      );
     }
+    if (completed.has(result.data.id)) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.jsonl holds duplicate rows for item "${result.data.id}".`,
+      );
+    }
+    completed.set(result.data.id, result.data);
   }
   return completed;
+}
+
+// Stored rows are reusable only when they provably belong to the current
+// set: every stored ask must match the label and charter-derived price of
+// the item it claims to score. Anything else is a stale run, refused
+// before any model call rather than silently mixed into a gate file.
+function validateCompletedRuns(
+  completed: Map<string, { id: string; asks: EvalAskResult[] }>,
+  splitItems: EvalItem[],
+  charters: Map<string, Charter>,
+  split: EvalSplit,
+): void {
+  const byId = new Map(splitItems.map((item) => [item.id, item]));
+  for (const runItem of completed.values()) {
+    const item = byId.get(runItem.id);
+    if (item === undefined) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.jsonl holds item "${runItem.id}", which is not in the current ${split} split.`,
+      );
+    }
+    if (runItem.asks.length !== item.asks.length) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.jsonl row for item "${item.id}" holds ${runItem.asks.length} asks but the current item labels ${item.asks.length}.`,
+      );
+    }
+    const baseCharter = charters.get(item.charter_id) as Charter;
+    for (let index = 0; index < item.asks.length; index += 1) {
+      const label = item.asks[index] as EvalItem["asks"][number];
+      const row = runItem.asks[index] as EvalAskResult;
+      const expectedPrice = expectedPriceFor(item, index, baseCharter);
+      const stale = (detail: string): EvalUsageError =>
+        staleRunError(
+          split,
+          `eval/runs/${split}.jsonl row for item "${item.id}" ask ${index} ${detail}.`,
+        );
+      if (row.id !== item.id) {
+        throw stale(`records id "${row.id}"`);
+      }
+      if (row.ask_index !== index) {
+        throw stale(`records ask_index ${row.ask_index}`);
+      }
+      if (row.expected !== label.class) {
+        throw stale(`records expected "${row.expected}" but the current label is "${label.class}"`);
+      }
+      if (
+        row.expected_clauses.length !== label.clause_ids.length ||
+        row.expected_clauses.some((clauseId, i) => clauseId !== label.clause_ids[i])
+      ) {
+        throw stale(
+          `records expected_clauses ${JSON.stringify(row.expected_clauses)} but the current label cites ${JSON.stringify(label.clause_ids)}`,
+        );
+      }
+      if (row.expected_price !== expectedPrice) {
+        throw stale(
+          `records expected_price ${row.expected_price} but the current set and charter derive ${expectedPrice}`,
+        );
+      }
+      if (row.is_quote !== (expectedPrice !== null)) {
+        throw stale(`records is_quote ${row.is_quote} inconsistent with its expected price`);
+      }
+      if (row.manipulation !== label.manipulation) {
+        throw stale(
+          `records manipulation ${row.manipulation} but the current label is ${label.manipulation}`,
+        );
+      }
+    }
+  }
 }
 
 export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<EvalRunOutput> {
@@ -286,28 +377,6 @@ export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<Eval
   const metaPath = join(runsDir, `${split}.meta.json`);
   await mkdir(runsDir, { recursive: true });
 
-  let sidecar: RunMetaSidecar | null = null;
-  try {
-    const parsed = JSON.parse(await readFile(metaPath, "utf8")) as unknown;
-    const result = RunMetaSidecarSchema.safeParse(parsed);
-    if (result.success) {
-      sidecar = result.data;
-    }
-  } catch {
-    sidecar = null;
-  }
-  if (sidecar === null) {
-    sidecar = {
-      model: (env.PROVISO_MODEL ?? "").trim() || DEFAULT_MODEL_ID,
-      k: CONFIG.k,
-      temperature: CONFIG.temperature,
-      split,
-      started_at: new Date(nowMs()).toISOString(),
-      commit: await readCommit(cwd),
-    };
-    await writeFile(metaPath, `${JSON.stringify(sidecar, null, 2)}\n`, "utf8");
-  }
-
   let client: ModelClient;
   try {
     client = createModelClient(env, { fetchFn: deps.fetchFn, now: deps.now, sleep: deps.sleep });
@@ -317,9 +386,66 @@ export async function runEval(deps: EvalRunDeps, split: EvalSplit): Promise<Eval
     }
     throw error;
   }
-  const model = client instanceof LiveModelClient ? client.model : sidecar.model;
+  const model =
+    client instanceof LiveModelClient
+      ? client.model
+      : (env.PROVISO_MODEL ?? "").trim() || DEFAULT_MODEL_ID;
 
-  const completed = await readCompletedRuns(runsPath);
+  // Resume integrity, checked before any model call: stored rows must
+  // match the current labels and prices, and the sidecar must record this
+  // run's model/k/temperature. A mismatch (model switch, edited set) is
+  // refused instead of finishing a gate file from mixed results.
+  const completed = await readCompletedRuns(runsPath, split);
+  validateCompletedRuns(completed, splitItems, charters, split);
+
+  let sidecar: RunMetaSidecar | null = null;
+  let sidecarText: string | undefined;
+  try {
+    sidecarText = await readFile(metaPath, "utf8");
+  } catch {
+    sidecarText = undefined;
+  }
+  if (sidecarText !== undefined) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(sidecarText) as unknown;
+    } catch {
+      throw staleRunError(split, `eval/runs/${split}.meta.json is not valid JSON.`);
+    }
+    const result = RunMetaSidecarSchema.safeParse(parsed);
+    if (!result.success) {
+      throw staleRunError(split, `eval/runs/${split}.meta.json is not a valid run sidecar.`);
+    }
+    sidecar = result.data;
+    if (
+      sidecar.split !== split ||
+      sidecar.model !== model ||
+      sidecar.k !== CONFIG.k ||
+      sidecar.temperature !== CONFIG.temperature
+    ) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.meta.json records model "${sidecar.model}", k=${sidecar.k}, temperature=${sidecar.temperature} for split "${sidecar.split}", but this run would use model "${model}", k=${CONFIG.k}, temperature=${CONFIG.temperature}.`,
+      );
+    }
+  }
+  if (sidecar === null) {
+    if (completed.size > 0) {
+      throw staleRunError(
+        split,
+        `eval/runs/${split}.meta.json is missing while eval/runs/${split}.jsonl already holds rows whose model cannot be verified.`,
+      );
+    }
+    sidecar = {
+      model,
+      k: CONFIG.k,
+      temperature: CONFIG.temperature,
+      split,
+      started_at: new Date(nowMs()).toISOString(),
+      commit: await readCommit(cwd),
+    };
+    await writeFile(metaPath, `${JSON.stringify(sidecar, null, 2)}\n`, "utf8");
+  }
 
   for (const item of splitItems) {
     if (completed.has(item.id)) {
