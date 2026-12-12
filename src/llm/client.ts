@@ -26,6 +26,9 @@ export interface DraftInput {
   askText: string;
   verifiedLines: string[];
   styleNotes: string;
+  // Owner's sample wording, carried into the prompt so the model can match
+  // voice. Carries no amounts; code still injects every amount afterwards.
+  voiceSample?: string;
   sample?: number;
 }
 

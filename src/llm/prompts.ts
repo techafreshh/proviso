@@ -120,20 +120,49 @@ export function buildUnderstandMessages(input: UnderstandMessageInput): ChatMess
   ];
 }
 
+// Per-type guidance for buildDraftMessages. Worded so the model it steers
+// still emits words only: code injects every amount after the call.
+export const DRAFT_TYPE_GUIDANCE: Record<DraftInput["draftType"], string> = {
+  change_order:
+    "This is a change order awaiting the owner's approval before anything is sent. " +
+    "Explain that the ask is new work beyond the agreed scope and invite the client to approve.",
+  client_note:
+    "This is a short companion note to a change order awaiting the owner's approval. " +
+    "Keep it brief and warm, and do not repeat the change order in full.",
+  goodwill_note:
+    "This note says the work is on the house. Do not mention any price and do not suggest a charge will follow.",
+  answer:
+    "This answers the client's question from the verified scope lines only. " +
+    "Commit to nothing beyond what those lines say.",
+  clarifying_question:
+    "This asks one clear clarifying question and commits to nothing. " +
+    "Do not promise the work, a price, or a timeframe.",
+  hold_note:
+    "This holds the quoted price with no discount. Acknowledge the pushback graciously and restate that the quote stands.",
+  nudge:
+    "This is a gentle reminder about the open change order awaiting approval. " +
+    "Keep it short and friendly; do not apply any pressure or discount.",
+};
+
 export function buildDraftMessages(input: DraftInput): ChatMessage[] {
   const verified =
     input.verifiedLines.length === 0
       ? "(none)"
       : input.verifiedLines.map((line) => `- ${stripDelimiters(line)}`).join("\n");
+  const voiceSample = input.voiceSample ? stripDelimiters(input.voiceSample).trim() : "";
+  const voicePart = voiceSample.length > 0 ? ` Owner voice sample: ${voiceSample}.` : "";
   return [
     {
       role: "system",
       content:
         "You draft a message in the owner's voice. Return only JSON matching the supplied schema (subject, body, bullets). " +
-        "Write words only: never include any amount, price, hour count or currency figure in the draft; " +
-        "amounts are computed and injected by code afterwards. " +
+        "Write words only: never include any amount, price, hour count or currency figure in the draft, " +
+        "and never include any numbers at all — no digits, no number words, no currency symbols or codes, " +
+        "and no counts or quantities of any kind; refer to the work without quantifying it. " +
+        "Amounts are computed and injected by code afterwards; code injects every quantity. " +
         `${DATA_INSTRUCTION} ` +
-        `Draft type: ${input.draftType}. Owner style notes: ${input.styleNotes}`,
+        `Draft type: ${input.draftType}. ${DRAFT_TYPE_GUIDANCE[input.draftType]} ` +
+        `Owner style notes: ${stripDelimiters(input.styleNotes)}.${voicePart}`,
     },
     {
       role: "user",

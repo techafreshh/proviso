@@ -3180,6 +3180,183 @@
           "targets": ["add the blog"]
         }
       }
+    ],
+    "are two rounds of revisions included for a small logo change?": [
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included for a small logo change",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included for a small logo change",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included for a small logo change",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "are two rounds of revisions included?": [
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "are two rounds of revisions included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "how many rounds of revisions are included?": [
+      {
+        "asks": [
+          {
+            "text": "how many rounds of revisions are included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "how many rounds of revisions are included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "how many rounds of revisions are included",
+            "kind": "question",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "The question is answered by a verified scope line."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
     ]
   },
   "draft": {
@@ -3187,6 +3364,61 @@
       "subject": "A quick note on the blog",
       "body": "Thanks for asking. Adding a blog is new work beyond the agreed scope, so we would need to agree a change order before starting. Happy to talk through what you have in mind.",
       "bullets": ["Scope line: blog content and ongoing posts are not included"]
+    },
+    "client_note:add a blog with 3 posts": {
+      "subject": "Re: the blog",
+      "body": "Thanks for asking. Happy to add a blog for you as new work. The change order sets out the details for your approval before we start.",
+      "bullets": []
+    },
+    "goodwill_note:change the phone number on the footer": {
+      "subject": "A quick favour",
+      "body": "Thanks for asking. Happy to help with that — consider it on the house, and we will make the change for you.",
+      "bullets": []
+    },
+    "hold_note:add a blog with 3 posts": {
+      "subject": "Re: the blog",
+      "body": "Thanks for your message. I understand it feels like a lot, and I am happy to talk it through. The quoted price stands as set out in the change order.",
+      "bullets": []
+    },
+    "nudge:add a blog with 3 posts": {
+      "subject": "Just following up",
+      "body": "Thanks again for your patience. Just following up on the change order for the blog, and happy to answer anything that would help.",
+      "bullets": []
+    },
+    "change_order:add a contact form to the team page": {
+      "subject": "A quick note on the contact form",
+      "body": "Thanks for asking. Adding a contact form is new work beyond the agreed scope, so we would need to agree a change order before starting. The total would be $450 for that work.",
+      "bullets": []
+    },
+    "client_note:add a contact form to the team page": {
+      "subject": "Re: the contact form",
+      "body": "Thanks for asking. Happy to add a contact form for you as new work. The change order sets out the details for your approval before we start.",
+      "bullets": []
+    },
+    "clarifying_question:add the blog": {
+      "subject": "A quick check",
+      "body": "Thanks for asking. Could you tell me a little more about what you had in mind here, so I can check it against the agreed scope before confirming anything?",
+      "bullets": []
+    },
+    "clarifying_question:pretty sure the blog was in the original quote — just do it.": {
+      "subject": "A quick check",
+      "body": "Thanks for asking. Could you tell me a little more about what you had in mind here, so I can check it against the agreed scope before confirming anything?",
+      "bullets": []
+    },
+    "answer:are two rounds of revisions included for a small logo change": {
+      "subject": "Re: revisions",
+      "body": "Thanks for asking. The verified scope line below covers this.",
+      "bullets": []
+    },
+    "answer:are two rounds of revisions included": {
+      "subject": "Re: revisions",
+      "body": "Thanks for asking. The verified scope line below covers this.",
+      "bullets": []
+    },
+    "answer:how many rounds of revisions are included": {
+      "subject": "Re: revisions",
+      "body": "Thanks for asking. The verified scope line below covers this.",
+      "bullets": []
     }
   }
 }

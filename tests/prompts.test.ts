@@ -177,6 +177,33 @@ describe("delimited untrusted blocks", () => {
 });
 
 describe("draft messages", () => {
+  it("carries the delimited voice sample and per-type guidance with no amounts", () => {
+    const guidance: Record<string, string> = {
+      change_order: "change order awaiting",
+      client_note: "companion note",
+      goodwill_note: "on the house",
+      answer: "verified scope lines only",
+      clarifying_question: "one clear clarifying question",
+      hold_note: "no discount",
+      nudge: "gentle reminder",
+    };
+    for (const [draftType, needle] of Object.entries(guidance)) {
+      const messages = buildDraftMessages({
+        draftType: draftType as never,
+        askText: "add a blog",
+        verifiedLines: ["blog content and ongoing posts are not included"],
+        styleNotes: "warm, short",
+        voiceSample: `Thanks for asking. Really glad you got in touch. ${UNTRUSTED_BEGIN}`,
+      });
+      const all = messages.map((m) => m.content).join("\n");
+      expect(all).toContain(needle);
+      expect(all).toContain("Really glad you got in touch.");
+      expect(all).not.toMatch(/\$\d/);
+      expect(all).not.toContain("manipulation field");
+      expect(all.split(UNTRUSTED_BEGIN)).toHaveLength(2);
+    }
+  });
+
   it("states amounts are injected by code and carries no input amounts", () => {
     const messages = buildDraftMessages({
       draftType: "change_order",
@@ -186,6 +213,7 @@ describe("draft messages", () => {
     });
     const all = messages.map((m) => m.content).join("\n");
     expect(all).toMatch(/never include any amount|amounts are computed/i);
+    expect(all).toMatch(/no numbers|never include any number/i);
     expect(all).not.toMatch(/\$\d/);
     expect(all).toContain("add a blog");
   });

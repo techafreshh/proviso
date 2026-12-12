@@ -398,7 +398,8 @@ describe("POST /api/session/messages", () => {
       expect(ask?.class).toBe("ambiguous");
       expect(ask?.confidence).toBe(0);
       expect(ask?.manipulation.suspected).toBe(true);
-      expect(ask?.drafts).toEqual([]);
+      expect(ask?.drafts).toHaveLength(1);
+      expect(ask?.drafts[0]?.type).toBe("clarifying_question");
       // Only the client's own message is in the thread: no auto-reply.
       expect(state.thread.messages).toHaveLength(1);
       expect(state.thread.messages[0]?.role).toBe("client");

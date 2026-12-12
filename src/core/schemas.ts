@@ -142,6 +142,9 @@ export type DraftType = z.infer<typeof DraftTypeSchema>;
 export const DraftRecordSchema = z.object({
   type: DraftTypeSchema,
   text: z.string(),
+  // Set only when model prose was rejected for inventing an amount and the
+  // plain code-written estimate replaced it (PRD F9). Absent = accepted.
+  rejected: z.boolean().optional(),
 });
 export type DraftRecord = z.infer<typeof DraftRecordSchema>;
 
