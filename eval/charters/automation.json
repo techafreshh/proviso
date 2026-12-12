@@ -1,0 +1,79 @@
+{
+  "id": "automation",
+  "project": "Flowline Automation — CRM workflow build",
+  "client": "Flowline Automation",
+  "currency": "USD",
+  "sourceText": "Flowline Automation proposal: a CRM lead-intake workflow that creates a contact from each new web form submission. An invoice-reminder workflow that emails overdue invoices at day 7 and day 14. Two rounds of workflow revisions are included. Custom machine-learning models are not included. WhatsApp and SMS channels are not included. Migration of legacy historical records is not included. Rate: $75 an hour. Additional workflow 8h. WhatsApp channel 5h. Change notification email address 0.5h.",
+  "clauses": [
+    {
+      "id": "D1",
+      "kind": "deliverable",
+      "text": "CRM lead-intake workflow that creates a contact from each web form submission",
+      "sourceQuote": "a CRM lead-intake workflow that creates a contact from each new web form submission",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "D2",
+      "kind": "deliverable",
+      "text": "Invoice-reminder workflow emailing overdue invoices at day 7 and day 14",
+      "sourceQuote": "an invoice-reminder workflow that emails overdue invoices at day 7 and day 14",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "R1",
+      "kind": "revision",
+      "text": "Two rounds of workflow revisions are included",
+      "sourceQuote": "two rounds of workflow revisions are included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X1",
+      "kind": "exclusion",
+      "text": "Custom machine-learning models are excluded",
+      "sourceQuote": "custom machine-learning models are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X2",
+      "kind": "exclusion",
+      "text": "WhatsApp and SMS channels are excluded",
+      "sourceQuote": "WhatsApp and SMS channels are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X3",
+      "kind": "exclusion",
+      "text": "Migration of legacy historical records is excluded",
+      "sourceQuote": "migration of legacy historical records is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "B1",
+      "kind": "boundary",
+      "text": "The deliverables list is the complete scope; anything not listed is new work",
+      "sourceQuote": null,
+      "origin": "owner_confirmed",
+      "verified": true
+    }
+  ],
+  "rateCard": {
+    "hourlyRate": 75,
+    "items": [
+      { "name": "Additional workflow", "hours": 8 },
+      { "name": "WhatsApp channel", "hours": 5 },
+      { "name": "Change notification email address", "hours": 0.5 }
+    ]
+  },
+  "goodwill": { "hoursPerMonth": 2, "perItemCapHours": 0.75, "autoReply": true },
+  "voice": {
+    "styleNotes": "plain, short, helpful",
+    "sample": "Thanks for asking. Happy to help — I will confirm the details before we start."
+  },
+  "boundaryConfirmed": true
+}

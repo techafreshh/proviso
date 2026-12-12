@@ -23,6 +23,15 @@
     }
   },
   "files": {
-    "includes": ["src/**", "tests/**", "*.ts", "*.json", "*.jsonc", "*.html", ".github/**"]
+    "includes": [
+      "src/**",
+      "eval/**",
+      "tests/**",
+      "*.ts",
+      "*.json",
+      "*.jsonc",
+      "*.html",
+      ".github/**"
+    ]
   }
 }

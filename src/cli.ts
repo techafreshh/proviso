@@ -3,6 +3,7 @@ import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { runEval } from "../eval/run.ts";
 import { EvalUsageError, runScore } from "../eval/score.ts";
 import { tallySamples } from "./core/confidence.ts";
 import { CONFIG } from "./core/config.ts";
@@ -29,6 +30,7 @@ export interface CliDeps {
   sleep?: SleepFn;
   stdout: (chunk: string) => void;
   stderr: (chunk: string) => void;
+  cwd?: string;
 }
 
 type ErrorCode = "usage_error" | "invalid_input" | "config_error" | "model_error";
@@ -46,7 +48,7 @@ class CliError extends Error {
 }
 
 const USAGE =
-  'Usage: proviso charter --text <file> | proviso classify --charter <file> --message "<text>" | proviso decide <ask.json> | proviso score <last_run.json>';
+  'Usage: proviso charter --text <file> | proviso classify --charter <file> --message "<text>" | proviso decide <ask.json> | proviso eval --split <tuning|heldout> | proviso score <last_run.json>';
 
 const HELP = {
   usage: USAGE,
@@ -56,6 +58,7 @@ const HELP = {
     classify:
       'proviso classify --charter <file> --message "<text>" — ask records with votes, verification and confidence',
     decide: "proviso decide <ask.json> — the Decision, pure: no network, no database",
+    eval: "proviso eval --split heldout — live eval run; writes eval/last_run.json from a complete held-out run",
     score:
       "proviso score eval/last_run.json — metrics recomputed from per-item results, no backend",
   },
@@ -84,7 +87,7 @@ interface ParsedArgs {
   positional: string[];
 }
 
-const KNOWN_FLAGS = new Set(["text", "charter", "message"]);
+const KNOWN_FLAGS = new Set(["text", "charter", "message", "split"]);
 
 // A following token only counts as a missing value when it is itself a known
 // flag; a client message may legitimately start with dashes ("--fix ...").
@@ -458,6 +461,27 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
   return decide(inputResult.data, charter, { hoursGiven: goodwillGiven }).decision;
 }
 
+async function runEvalCommand(args: ParsedArgs, deps: CliDeps): Promise<unknown> {
+  rejectExtra(args, ["split"], args.positional.length);
+  if (args.positional.length > 1) {
+    throw new CliError("usage_error", 2, `Unexpected positional arguments. ${USAGE}`);
+  }
+  const rawSplit = args.flags.get("split") ?? args.positional[0] ?? "heldout";
+  if (rawSplit !== "tuning" && rawSplit !== "heldout") {
+    throw new CliError("usage_error", 2, `--split must be "tuning" or "heldout". ${USAGE}`);
+  }
+  return runEval(
+    {
+      env: deps.env,
+      fetchFn: deps.fetchFn,
+      now: deps.now,
+      sleep: deps.sleep,
+      cwd: deps.cwd ?? process.cwd(),
+    },
+    rawSplit,
+  );
+}
+
 async function runScoreCommand(args: ParsedArgs, deps: CliDeps): Promise<unknown> {
   rejectExtra(args, [], args.positional.length);
   if (args.positional.length > 1) {
@@ -491,6 +515,9 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         break;
       case "decide":
         output = await runDecide(args);
+        break;
+      case "eval":
+        output = await runEvalCommand(args, deps);
         break;
       case "score":
         output = await runScoreCommand(args, deps);

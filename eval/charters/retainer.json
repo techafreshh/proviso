@@ -1,0 +1,79 @@
+{
+  "id": "retainer",
+  "project": "Managed Desk — monthly retainer service",
+  "client": "Managed Desk",
+  "currency": "USD",
+  "sourceText": "Managed Desk proposal: a monthly written report on activity and open tickets. A monthly tune-up of the supported systems. Unlimited small report adjustments within the month are included. New feature development is not included. Weekend emergency support is not included. Copywriting for newsletters and campaigns is not included. Rate: $80 an hour. Strategy workshop 8h. New feature development 12h. Swap on-call contact number 0.5h.",
+  "clauses": [
+    {
+      "id": "D1",
+      "kind": "deliverable",
+      "text": "Monthly written report on activity and open tickets",
+      "sourceQuote": "a monthly written report on activity and open tickets",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "D2",
+      "kind": "deliverable",
+      "text": "Monthly tune-up of the supported systems",
+      "sourceQuote": "a monthly tune-up of the supported systems",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "R1",
+      "kind": "revision",
+      "text": "Unlimited small report adjustments within the month are included",
+      "sourceQuote": "unlimited small report adjustments within the month are included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X1",
+      "kind": "exclusion",
+      "text": "New feature development is excluded",
+      "sourceQuote": "new feature development is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X2",
+      "kind": "exclusion",
+      "text": "Weekend emergency support is excluded",
+      "sourceQuote": "weekend emergency support is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X3",
+      "kind": "exclusion",
+      "text": "Copywriting for newsletters and campaigns is excluded",
+      "sourceQuote": "copywriting for newsletters and campaigns is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "B1",
+      "kind": "boundary",
+      "text": "The deliverables list is the complete scope; anything not listed is new work",
+      "sourceQuote": null,
+      "origin": "owner_confirmed",
+      "verified": true
+    }
+  ],
+  "rateCard": {
+    "hourlyRate": 80,
+    "items": [
+      { "name": "Strategy workshop", "hours": 8 },
+      { "name": "New feature development", "hours": 12 },
+      { "name": "Swap on-call contact number", "hours": 0.5 }
+    ]
+  },
+  "goodwill": { "hoursPerMonth": 2, "perItemCapHours": 0.75, "autoReply": true },
+  "voice": {
+    "styleNotes": "calm, plain, to the point",
+    "sample": "Thanks for asking. Happy to help — I will confirm the details before we start."
+  },
+  "boundaryConfirmed": true
+}
