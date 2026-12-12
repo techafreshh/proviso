@@ -12,10 +12,10 @@
   "d1_databases": [
     {
       "binding": "DB",
-      // Placeholder id: the operator replaces this with the id printed by
-      // `wrangler d1 create proviso-db` after this skeleton merges (PRD Appendix E).
+      // Operator-managed: the live database `proviso-db` (created Sat Dec 12, 19:02 WAT).
+      // Never replace this id with a placeholder.
       "database_name": "proviso-db",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "ced572ac-0a03-4968-adbd-36c1ec8e5a4d"
     }
   ]
 }
