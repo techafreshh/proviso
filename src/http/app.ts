@@ -9,8 +9,9 @@ const rejectMalformedJson: MiddlewareHandler = async (c, next) => {
   const method = c.req.method;
   const path = c.req.path;
   const isBodyMethod = method === "POST" || method === "PATCH" || method === "PUT";
-  const contentType = c.req.header("content-type") ?? "";
-  if (isBodyMethod && path.startsWith("/api/") && contentType.includes("application/json")) {
+  const contentType = (c.req.header("content-type") ?? "").toLowerCase();
+  const isApiPath = path === "/api" || path.startsWith("/api/");
+  if (isBodyMethod && isApiPath && contentType.includes("application/json")) {
     const text = await c.req.raw.clone().text();
     if (text.trim() !== "") {
       try {
@@ -23,24 +24,24 @@ const rejectMalformedJson: MiddlewareHandler = async (c, next) => {
   await next();
 };
 
-const app = new Hono();
-
-app.use("*", rejectMalformedJson);
-
-app.get("/healthz", (c) => c.json({ ok: true }));
-
-app.notFound((c) => apiError(c, 404, "not_found", "The requested path was not found."));
-
-app.onError((err, c) => {
-  if (err instanceof HTTPException) {
-    const code = err.status === 400 ? "invalid_json" : "bad_request";
-    return apiError(c, err.status, code, err.message || "The request could not be processed.");
-  }
-  return apiError(c, 500, "internal_error", "Something went wrong. Please try again.");
-});
-
 export function createApp() {
+  const app = new Hono();
+
+  app.use("*", rejectMalformedJson);
+
+  app.get("/healthz", (c) => c.json({ ok: true }));
+
+  app.notFound((c) => apiError(c, 404, "not_found", "The requested path was not found."));
+
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+      const code = err.status === 400 ? "invalid_json" : "bad_request";
+      return apiError(c, err.status, code, err.message || "The request could not be processed.");
+    }
+    return apiError(c, 500, "internal_error", "Something went wrong. Please try again.");
+  });
+
   return app;
 }
 
-export default app;
+export default createApp();

@@ -43,6 +43,39 @@ describe("walking skeleton app", () => {
     expect(parsed.error.code).toBe("not_found");
   });
 
+  it("GET /api (bare root) returns 404 in the §10 error shape", async () => {
+    const res = await app.request("/api");
+    expect(res.status).toBe(404);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("not_found");
+  });
+
+  it("malformed JSON POST to bare /api returns 400 invalid_json", async () => {
+    const res = await app.request("/api", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{bad json",
+    });
+    expect(res.status).toBe(400);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("invalid_json");
+  });
+
+  it("malformed JSON with a mixed-case content-type returns 400 invalid_json", async () => {
+    const res = await app.request("/api/session", {
+      method: "POST",
+      headers: { "content-type": "Application/JSON" },
+      body: "{bad json",
+    });
+    expect(res.status).toBe(400);
+    const parsed = ApiErrorBody.parse(await res.json());
+    expect(parsed.error.code).toBe("invalid_json");
+  });
+
+  it("createApp returns a distinct instance per call", () => {
+    expect(createApp()).not.toBe(createApp());
+  });
+
   it("GET /nope against the bare app returns the error shape", async () => {
     const res = await app.request("/nope");
     expect(res.status).toBe(404);

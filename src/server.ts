@@ -1,13 +1,17 @@
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import { createApp } from "./http/app.ts";
 
 const app = createApp();
 
-const rawPort = Number.parseInt(process.env.PORT ?? "", 10);
-const port = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 8787;
+export function parsePort(value: string | undefined): number {
+  const rawPort = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 8787;
+}
+
+const port = parsePort(process.env.PORT);
 
 const clientDir = resolve(fileURLToPath(new URL("../dist/client", import.meta.url)));
 
@@ -78,9 +82,14 @@ async function handleStatic(request: Request): Promise<Response | null> {
   });
 }
 
-async function handler(request: Request): Promise<Response> {
+export async function handler(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const isApiOrHealth = url.pathname === "/healthz" || url.pathname.startsWith("/api/");
+  const { pathname } = url;
+  const isApiOrHealth =
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname === "/healthz" ||
+    pathname.startsWith("/healthz/");
   if (!isApiOrHealth && (request.method === "GET" || request.method === "HEAD")) {
     const staticResponse = await handleStatic(request);
     if (staticResponse) return staticResponse;
@@ -88,12 +97,17 @@ async function handler(request: Request): Promise<Response> {
   return app.fetch(request);
 }
 
-const server = serve({ fetch: handler, port, hostname: "0.0.0.0" }, (info) => {
-  console.log(`Proviso listening on http://0.0.0.0:${info.port}`);
-});
+const isMainModule =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.on(signal, () => {
-    server.close(() => process.exit(0));
+if (isMainModule) {
+  const server = serve({ fetch: handler, port, hostname: "0.0.0.0" }, (info) => {
+    console.log(`Proviso listening on http://0.0.0.0:${info.port}`);
   });
+
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+      server.close(() => process.exit(0));
+    });
+  }
 }
