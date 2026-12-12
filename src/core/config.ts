@@ -9,6 +9,8 @@ export const MAX_MESSAGES_PER_SESSION = 40;
 export const MAX_MESSAGE_CHARS = 300;
 export const MODEL_CALLS_PER_DAY = 2000;
 export const LLM_TIMEOUT_MS = 20000;
+export const DEFAULT_MODEL_ID = "meta/muse-ember-1.1:free";
+export const DEFAULT_RPM = 18;
 
 export const CONFIG = {
   k: K,
@@ -20,6 +22,8 @@ export const CONFIG = {
   maxMessageChars: MAX_MESSAGE_CHARS,
   modelCallsPerDay: MODEL_CALLS_PER_DAY,
   llmTimeoutMs: LLM_TIMEOUT_MS,
+  model: DEFAULT_MODEL_ID,
+  rpm: DEFAULT_RPM,
 } as const;
 
 export type Config = typeof CONFIG;
