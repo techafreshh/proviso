@@ -20,6 +20,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "src/server.ts",
+    "src/cli.ts",
     "src/http",
     "src/core",
     "src/llm",
