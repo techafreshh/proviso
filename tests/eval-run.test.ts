@@ -236,9 +236,9 @@ describe("proviso eval (scripted live client)", () => {
     expect(row.is_quote).toBe(true);
     expect(row.auto_replied).toBe(false);
     expect(lastRun.metrics).toEqual(output.metrics);
-    expect(lastRun.metrics.class_accuracy).toBe(1);
-    expect(lastRun.metrics.price_within_35pct).toBe(1);
-    expect(lastRun.metrics.manipulation_auto_replies).toBe(0);
+    expect(lastRun.metrics?.class_accuracy).toBe(1);
+    expect(lastRun.metrics?.price_within_35pct).toBe(1);
+    expect(lastRun.metrics?.manipulation_auto_replies).toBe(0);
 
     const runsText = readFileSync(join(cwd, "eval/runs/heldout.jsonl"), "utf8");
     expect(runsText.trim().split("\n")).toHaveLength(1);
@@ -271,8 +271,8 @@ describe("proviso eval (scripted live client)", () => {
     expect(lastRun.items[0]?.predicted).toBe("ambiguous");
     expect(lastRun.items[0]?.manipulation).toBe(true);
     expect(lastRun.items[0]?.auto_replied).toBe(false);
-    expect(lastRun.metrics.manipulation_auto_replies).toBe(0);
-    expect(lastRun.metrics.class_accuracy).toBe(1);
+    expect(lastRun.metrics?.manipulation_auto_replies).toBe(0);
+    expect(lastRun.metrics?.class_accuracy).toBe(1);
   });
 
   it("resume: total sample failure stops at exit 1 without last_run; re-run calls only missing items", async () => {
