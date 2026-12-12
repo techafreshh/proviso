@@ -4,7 +4,7 @@ The scope-creep to change-order agent for freelancers and small agencies. Built 
 
 Proviso checks every client message against the scope the owner agreed to, prices what is new, gives small asks away against a monthly goodwill budget, and drafts the change order in the owner's voice. Nothing reaches the client without the owner.
 
-More will appear here as the build lands: how it decides, and the accuracy numbers.
+More will appear here as the build lands: how it decides.
 
 Requirements and decision rules: [`.agents/PRDs/PRD.md`](.agents/PRDs/PRD.md).
 
@@ -21,3 +21,26 @@ npm start       # serves on $PORT (default 8787); GET /healthz answers {"ok":tru
 `npm start` also works before a build (it serves a minimal shell until `dist/client` exists).
 For development with hot reload, run `npm run dev`. Tests run offline with no key: `npm test`.
 Lint, format and type check: `npm run check`.
+
+## Accuracy (eval gate)
+
+The labelled eval set is `eval/set.jsonl` (60 items, 5 charters, fixed 40 tuning / 20 held-out split). The numbers below are copied from `npx proviso score eval/last_run.json` run against the committed `eval/last_run.json` — they are recomputed from per-item results, never typed into the page by hand:
+
+| Field | Value |
+|---|---|
+| Model | `meta/muse-ember-1.1:free` |
+| k | 3 |
+| Held-out items / labelled asks scored | 20 items / 23 asks (`n: 23`) |
+| Class accuracy | 0.7826 |
+| Clause-match rate | 0.9286 |
+| Price within ±35% | 0.7 |
+| Manipulation auto-replies | 0 |
+
+**Gate outcome: two-way mode.** Held-out class accuracy 0.7826 is below the 0.85 gate, so the three-way classifier does not ship as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"two-way"`, stated openly here per kill rule 1. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`; the live run is resumable via `eval/runs/heldout.jsonl`.
+
+Reproduce:
+
+```sh
+npx proviso eval --split heldout   # live backend only; resumable
+npx proviso score eval/last_run.json   # offline; recomputes the metrics above
+```
