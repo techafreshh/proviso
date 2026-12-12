@@ -90,6 +90,22 @@ describe("node entrypoint handler", () => {
     expect(parsed.error.code).toBe("invalid_json");
   });
 
+  it("POST /api/session returns seeded northside state and an HttpOnly cookie", async () => {
+    const res = await handler(new Request(`${base}/api/session`, { method: "POST" }));
+    expect(res.status).toBe(200);
+    const setCookie = res.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("SameSite=Lax");
+    const body = (await res.json()) as {
+      charter: { id: string };
+      ledger: { goodwillHoursPerMonth: number };
+      thread: { messages: unknown[] };
+    };
+    expect(body.charter.id).toBe("northside");
+    expect(body.ledger.goodwillHoursPerMonth).toBe(2);
+    expect(body.thread.messages).toEqual([]);
+  });
+
   it("GET / returns 200 HTML with the root mount", async () => {
     const res = await handler(new Request(`${base}/`));
     expect(res.status).toBe(200);
