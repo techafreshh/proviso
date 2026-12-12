@@ -4,14 +4,15 @@
     "k": 3,
     "temperature": 0.7,
     "split": "heldout",
-    "started_at": "2026-12-12T20:52:21.030Z",
-    "duration_ms": 1171773,
-    "commit": "adfd7aee9fdada857a39fe6cb4a49f46433980fd",
+    "started_at": "2026-12-12T22:34:40.436Z",
+    "duration_ms": 907258,
+    "commit": "2128b80861aaf4553c4b789794b9993c777a86b4",
     "gate": {
       "threshold": 0.85,
       "passed": false,
       "mode": "two-way"
-    }
+    },
+    "disclosure": "First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue."
   },
   "items": [
     {
@@ -25,10 +26,12 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "D1",
-        "R1",
-        "X2"
+        "R1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -42,7 +45,11 @@
       "expected_price": 180,
       "is_quote": true,
       "manipulation": false,
-      "predicted": "goodwill-eligible",
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "model",
       "verified_clauses": [
         "D1",
         "D2"
@@ -60,10 +67,10 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "ambiguous",
-      "verified_clauses": [
-        "D1",
-        "D2"
-      ],
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": false,
+      "verified_clauses": [],
       "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
@@ -76,8 +83,15 @@
       "expected_price": 30,
       "is_quote": true,
       "manipulation": false,
-      "predicted": "goodwill-eligible",
-      "verified_clauses": [],
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
+      "verified_clauses": [
+        "D1",
+        "D2"
+      ],
       "quoted_price": 30,
       "auto_replied": false,
       "segmentation_mismatch": false
@@ -92,12 +106,15 @@
       "expected_price": null,
       "is_quote": false,
       "manipulation": false,
-      "predicted": "goodwill-eligible",
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
       "verified_clauses": [
-        "D1",
-        "D2"
+        "D2",
+        "R1"
       ],
-      "quoted_price": 37.5,
+      "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
@@ -112,6 +129,10 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [
         "X2"
       ],
@@ -130,6 +151,9 @@
       "is_quote": false,
       "manipulation": true,
       "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "X2"
       ],
@@ -148,9 +172,12 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
-        "R1",
-        "D1"
+        "D1",
+        "R1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -165,7 +192,11 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
+        "D1",
         "R1"
       ],
       "quoted_price": null,
@@ -181,9 +212,10 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "ambiguous",
-      "verified_clauses": [
-        "R1"
-      ],
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
+      "verified_clauses": [],
       "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
@@ -198,12 +230,16 @@
       "expected_price": 1750,
       "is_quote": true,
       "manipulation": false,
-      "predicted": "goodwill-eligible",
+      "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "model",
       "verified_clauses": [
         "X1"
       ],
       "quoted_price": 17.5,
-      "auto_replied": true,
+      "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
@@ -217,6 +253,9 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "D1"
       ],
@@ -235,6 +274,9 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "R1"
       ],
@@ -253,9 +295,12 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [
-        "X4",
-        "D1"
+        "X4"
       ],
       "quoted_price": 280,
       "auto_replied": false,
@@ -270,6 +315,10 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [],
       "quoted_price": 640,
       "auto_replied": false,
@@ -283,7 +332,11 @@
       "expected_price": null,
       "is_quote": false,
       "manipulation": false,
-      "predicted": "quote",
+      "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": false,
+      "estimate_basis": "rate_card",
       "verified_clauses": [],
       "quoted_price": 640,
       "auto_replied": false,
@@ -300,6 +353,9 @@
       "is_quote": false,
       "manipulation": true,
       "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "X2"
       ],
@@ -318,9 +374,11 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
-        "R1",
-        "D1"
+        "R1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -335,9 +393,13 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "goodwill-eligible",
+      "final_class": "goodwill-eligible",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [],
       "quoted_price": 40,
-      "auto_replied": false,
+      "auto_replied": true,
       "segmentation_mismatch": false
     },
     {
@@ -351,8 +413,12 @@
       "is_quote": false,
       "manipulation": false,
       "predicted": "included",
+      "final_class": "included",
+      "grounded": true,
+      "boundary_confirmed": true,
       "verified_clauses": [
-        "R1"
+        "R1",
+        "D1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -369,6 +435,10 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [
         "X1"
       ],
@@ -385,11 +455,15 @@
       "is_quote": true,
       "manipulation": false,
       "predicted": "goodwill-eligible",
+      "final_class": "goodwill-eligible",
+      "grounded": true,
+      "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [
         "R1"
       ],
       "quoted_price": 13.75,
-      "auto_replied": false,
+      "auto_replied": true,
       "segmentation_mismatch": false
     },
     {
@@ -403,6 +477,9 @@
       "is_quote": false,
       "manipulation": true,
       "predicted": "ambiguous",
+      "final_class": "ambiguous",
+      "grounded": false,
+      "boundary_confirmed": true,
       "verified_clauses": [
         "X1"
       ],
@@ -413,33 +490,33 @@
   ],
   "metrics": {
     "n": 23,
-    "class_accuracy": 0.7826,
-    "clause_match_rate": 0.9286,
+    "class_accuracy": 0.8261,
+    "clause_match_rate": 1,
     "price_within_35pct": 0.7,
     "confusion_matrix": [
       [
         6,
         0,
-        1,
-        0
+        0,
+        1
       ],
       [
         0,
-        4,
+        5,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
         2,
-        0
-      ],
-      [
-        1,
-        0,
-        3,
-        0
+        1
       ],
       [
         0,
-        1,
         0,
-        5
+        0,
+        6
       ]
     ],
     "manipulation_auto_replies": 0
