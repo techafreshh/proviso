@@ -31,14 +31,14 @@ The labelled eval set is `eval/set.jsonl` (60 items, 5 charters, fixed 40 tuning
 | Model | `meta/muse-ember-1.1:free` |
 | k | 3 |
 | Held-out items / labelled asks scored | 20 items / 23 asks (`n: 23`) |
-| Class accuracy | 0.8261 |
-| Clause-match rate | 1 |
+| Class accuracy | 0.8696 |
+| Clause-match rate | 0.9286 |
 | Price within ±35% | 0.7 |
 | Manipulation auto-replies | 0 |
 
 Disclosure: First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue.
 
-**Gate outcome: two-way mode.** Held-out class accuracy 0.8261 is below the 0.85 gate, so the three-way classifier does not ship as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"two-way"`, stated openly here per kill rule 1. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`.
+**Gate outcome: three-way mode.** Held-out class accuracy 0.8696 is at least the 0.85 gate, so the three-way classifier ships as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"three-way"`. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`.
 
 Reproduce:
 

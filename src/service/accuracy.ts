@@ -20,6 +20,12 @@ export interface AccuracyMetrics {
   manipulation_auto_replies: number;
 }
 
+export interface AccuracyGate {
+  threshold: number;
+  passed: boolean;
+  mode: "three-way" | "two-way";
+}
+
 export interface AccuracyPayload {
   metrics: AccuracyMetrics;
   n: number;
@@ -36,6 +42,8 @@ export interface AccuracyPayload {
   split?: string;
   startedAt?: string;
   started_at?: string;
+  gate?: AccuracyGate;
+  disclosure?: string;
   // The file's own stored metrics, echoed for comparison only; the
   // recomputed metrics above never come from them. Absent when the file
   // carries no parseable stored metrics.
@@ -327,6 +335,8 @@ export function scoreLastRunText(text: string): AccuracyPayload | null {
   const kRaw = pick(meta, "k") ?? pick(root, "k");
   const splitRaw = pick(meta, "split") ?? pick(root, "split");
   const startedRaw = pick(meta, "started_at", "startedAt") ?? pick(root, "started_at", "startedAt");
+  const gateRaw = pick(meta, "gate") ?? pick(root, "gate");
+  const disclosureRaw = pick(meta, "disclosure") ?? pick(root, "disclosure");
 
   const payload: AccuracyPayload = {
     metrics,
@@ -359,6 +369,22 @@ export function scoreLastRunText(text: string): AccuracyPayload | null {
   }
   if (typeof splitRaw === "string" && splitRaw.length > 0) {
     payload.split = splitRaw;
+  }
+  if (
+    isRecord(gateRaw) &&
+    typeof gateRaw.threshold === "number" &&
+    Number.isFinite(gateRaw.threshold) &&
+    typeof gateRaw.passed === "boolean" &&
+    (gateRaw.mode === "three-way" || gateRaw.mode === "two-way")
+  ) {
+    payload.gate = {
+      threshold: gateRaw.threshold,
+      passed: gateRaw.passed,
+      mode: gateRaw.mode,
+    };
+  }
+  if (typeof disclosureRaw === "string" && disclosureRaw.trim().length > 0) {
+    payload.disclosure = disclosureRaw;
   }
   if (typeof startedRaw === "string" && startedRaw.length > 0) {
     payload.startedAt = startedRaw;

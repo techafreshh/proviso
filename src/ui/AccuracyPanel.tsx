@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { type AccuracyPayload, ApiClientError, getAccuracy } from "./api.ts";
-import { accuracyDisagreement, accuracyMetricLabel } from "./panels.ts";
+import { accuracyDisagreement, accuracyGateLabel, accuracyMetricLabel } from "./panels.ts";
 
 // Accuracy panel: figures arrive recomputed by GET /api/accuracy from the
 // per-item results; this component renders nothing numeric of its own, so
@@ -127,7 +127,15 @@ function AccuracyBody({ payload }: { payload: AccuracyPayload }) {
             <dd>{payload.split}</dd>
           </div>
         ) : null}
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <dt className="font-medium">Gate mode</dt>
+          <dd>{accuracyGateLabel(payload)}</dd>
+        </div>
       </dl>
+
+      {payload.disclosure ? (
+        <p className="mt-3 text-xs text-neutral-700">{payload.disclosure}</p>
+      ) : null}
 
       <p className="mt-3 text-xs font-medium text-neutral-600">Reproduce it</p>
       <ul className="mt-1 space-y-1 text-xs text-neutral-700">

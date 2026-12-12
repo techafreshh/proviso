@@ -35,6 +35,12 @@ export interface AccuracyMetrics {
   manipulation_auto_replies: number;
 }
 
+export interface AccuracyGate {
+  threshold: number;
+  passed: boolean;
+  mode: "three-way" | "two-way";
+}
+
 // Mirrors AccuracyPayload in src/service/accuracy.ts: metrics recomputed
 // on the server from per-item results, plus the file's stored metrics
 // echoed back (when present) so a disagreement can be shown.
@@ -54,6 +60,8 @@ export interface AccuracyPayload {
   split?: string;
   startedAt?: string;
   started_at?: string;
+  gate?: AccuracyGate;
+  disclosure?: string;
   storedMetrics?: AccuracyMetrics;
   stored_metrics?: AccuracyMetrics;
   metricsMatch?: boolean | null;

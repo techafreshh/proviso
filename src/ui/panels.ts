@@ -1,7 +1,7 @@
 import { goodwillMoneyEquivalent } from "../core/ledger.ts";
 import { POLICY_ROWS } from "../core/policy.ts";
 import type { Charter, DecisionAction, DecisionRule } from "../core/schemas.ts";
-import type { AccuracyMetrics, AccuracyPayload, SessionState } from "./api.ts";
+import type { AccuracyGate, AccuracyMetrics, AccuracyPayload, SessionState } from "./api.ts";
 import { formatServerHours, formatServerMoney, statusLabelFor } from "./thread.ts";
 
 // Pure view models for the ledger, policy and accuracy panels, mirroring
@@ -155,6 +155,17 @@ export function percentLabel(value: number): string {
 // against `npx proviso score` output in either form.
 export function accuracyMetricLabel(value: number): string {
   return `${percentLabel(value)} (${value.toFixed(4)})`;
+}
+
+// Gate mode verbatim from the run file when it carries one; otherwise
+// derived from the recomputed class accuracy against the 0.85 gate.
+export function accuracyGateLabel(payload: {
+  gate?: AccuracyGate;
+  metrics: { class_accuracy: number };
+}): string {
+  const mode =
+    payload.gate?.mode ?? (payload.metrics.class_accuracy >= 0.85 ? "three-way" : "two-way");
+  return mode === "three-way" ? "three-way" : "two-way (owner confirmation on everything)";
 }
 
 export interface AccuracyDisagreement {

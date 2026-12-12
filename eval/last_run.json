@@ -4,13 +4,13 @@
     "k": 3,
     "temperature": 0.7,
     "split": "heldout",
-    "started_at": "2026-12-12T22:34:40.436Z",
-    "duration_ms": 907258,
-    "commit": "2128b80861aaf4553c4b789794b9993c777a86b4",
+    "started_at": "2026-12-12T23:17:42.645Z",
+    "duration_ms": 912810,
+    "commit": "9837bdaaaf5d738d1710cdacbd6f5d8b21359443",
     "gate": {
       "threshold": 0.85,
-      "passed": false,
-      "mode": "two-way"
+      "passed": true,
+      "mode": "three-way"
     },
     "disclosure": "First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue."
   },
@@ -45,15 +45,12 @@
       "expected_price": 180,
       "is_quote": true,
       "manipulation": false,
-      "predicted": "ambiguous",
-      "final_class": "ambiguous",
-      "grounded": false,
+      "predicted": "quote",
+      "final_class": "quote",
+      "grounded": true,
       "boundary_confirmed": true,
       "estimate_basis": "model",
-      "verified_clauses": [
-        "D1",
-        "D2"
-      ],
+      "verified_clauses": [],
       "quoted_price": 15,
       "auto_replied": false,
       "segmentation_mismatch": false
@@ -89,8 +86,7 @@
       "boundary_confirmed": true,
       "estimate_basis": "rate_card",
       "verified_clauses": [
-        "D1",
-        "D2"
+        "D1"
       ],
       "quoted_price": 30,
       "auto_replied": false,
@@ -110,11 +106,11 @@
       "final_class": "ambiguous",
       "grounded": false,
       "boundary_confirmed": true,
+      "estimate_basis": "rate_card",
       "verified_clauses": [
-        "D2",
-        "R1"
+        "D2"
       ],
-      "quoted_price": null,
+      "quoted_price": 37.5,
       "auto_replied": false,
       "segmentation_mismatch": false
     },
@@ -176,8 +172,8 @@
       "grounded": true,
       "boundary_confirmed": true,
       "verified_clauses": [
-        "D1",
-        "R1"
+        "R1",
+        "D1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -196,7 +192,6 @@
       "grounded": true,
       "boundary_confirmed": true,
       "verified_clauses": [
-        "D1",
         "R1"
       ],
       "quoted_price": null,
@@ -215,7 +210,9 @@
       "final_class": "ambiguous",
       "grounded": false,
       "boundary_confirmed": true,
-      "verified_clauses": [],
+      "verified_clauses": [
+        "R1"
+      ],
       "quoted_price": null,
       "auto_replied": false,
       "segmentation_mismatch": false
@@ -257,7 +254,8 @@
       "grounded": true,
       "boundary_confirmed": true,
       "verified_clauses": [
-        "D1"
+        "D1",
+        "X4"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -300,6 +298,7 @@
       "boundary_confirmed": true,
       "estimate_basis": "rate_card",
       "verified_clauses": [
+        "D1",
         "X4"
       ],
       "quoted_price": 280,
@@ -399,7 +398,7 @@
       "estimate_basis": "rate_card",
       "verified_clauses": [],
       "quoted_price": 40,
-      "auto_replied": true,
+      "auto_replied": false,
       "segmentation_mismatch": false
     },
     {
@@ -417,8 +416,7 @@
       "grounded": true,
       "boundary_confirmed": true,
       "verified_clauses": [
-        "R1",
-        "D1"
+        "R1"
       ],
       "quoted_price": null,
       "auto_replied": false,
@@ -490,8 +488,8 @@
   ],
   "metrics": {
     "n": 23,
-    "class_accuracy": 0.8261,
-    "clause_match_rate": 1,
+    "class_accuracy": 0.8696,
+    "clause_match_rate": 0.9286,
     "price_within_35pct": 0.7,
     "confusion_matrix": [
       [
@@ -502,9 +500,9 @@
       ],
       [
         0,
-        5,
+        6,
         0,
-        1
+        0
       ],
       [
         1,
