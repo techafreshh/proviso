@@ -5,6 +5,7 @@
     "module": "ESNext",
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
@@ -15,5 +16,13 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "src/server.ts", "src/http", "tests"]
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/server.ts",
+    "src/http",
+    "src/core",
+    "src/llm",
+    "tests"
+  ]
 }
