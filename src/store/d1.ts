@@ -280,6 +280,22 @@ export class D1Store implements Store {
     return result.results.map((row) => rowToGoodwillDebit(row as Record<string, unknown>));
   }
 
+  async getModelCalls(day: string): Promise<number> {
+    const row = await this.stmt("SELECT calls FROM model_calls WHERE day = ?", [day]).first<{
+      calls: number;
+    }>();
+    return row ? Number(row.calls) : 0;
+  }
+
+  async addModelCalls(day: string, n: number): Promise<number> {
+    const row = await this.stmt(
+      "INSERT INTO model_calls (day, calls) VALUES (?, ?) " +
+        "ON CONFLICT(day) DO UPDATE SET calls = calls + excluded.calls RETURNING calls",
+      [day, n],
+    ).first<{ calls: number }>();
+    return row ? Number(row.calls) : this.getModelCalls(day);
+  }
+
   async getModelCache(key: string): Promise<unknown | null> {
     const row = await this.stmt("SELECT response FROM model_cache WHERE key = ?", [key]).first<{
       response: string;

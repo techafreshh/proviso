@@ -210,6 +210,18 @@ for (const [name, make] of factories) {
       await store.close();
     });
 
+    it("model call counter accumulates per day and is keyed by day", async () => {
+      const { store } = await seededStore(make);
+      expect(await store.getModelCalls("2026-01-13")).toBe(0);
+      expect(await store.addModelCalls("2026-01-13", 3)).toBe(3);
+      expect(await store.addModelCalls("2026-01-13", 2)).toBe(5);
+      expect(await store.getModelCalls("2026-01-13")).toBe(5);
+      expect(await store.addModelCalls("2026-01-14", 1)).toBe(1);
+      expect(await store.getModelCalls("2026-01-13")).toBe(5);
+      expect(await store.getModelCalls("2026-01-14")).toBe(1);
+      await store.close();
+    });
+
     it("reset keeps id and createdAt, restores the charter and simNow, and clears everything else", async () => {
       const { store, sessionId } = await seededStore(make);
       await store.appendMessage({

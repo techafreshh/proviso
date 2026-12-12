@@ -24,6 +24,7 @@ type SessionState = {
 export class MemoryStore implements Store {
   private readonly sessions = new Map<string, SessionState>();
   private readonly modelCache = new Map<string, { response: unknown; createdAt: string }>();
+  private readonly modelCalls = new Map<string, number>();
 
   async createSession(input: CreateSessionInput): Promise<SessionRecord> {
     const session: SessionRecord = {
@@ -160,6 +161,16 @@ export class MemoryStore implements Store {
   async listGoodwillDebits(sessionId: string): Promise<GoodwillDebit[]> {
     const state = this.sessions.get(sessionId);
     return state ? structuredClone(state.goodwill) : [];
+  }
+
+  async getModelCalls(day: string): Promise<number> {
+    return this.modelCalls.get(day) ?? 0;
+  }
+
+  async addModelCalls(day: string, n: number): Promise<number> {
+    const total = (this.modelCalls.get(day) ?? 0) + n;
+    this.modelCalls.set(day, total);
+    return total;
   }
 
   async getModelCache(key: string): Promise<unknown | null> {
