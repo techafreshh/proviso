@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccuracyPanel } from "./AccuracyPanel.tsx";
 import {
   ApiClientError,
   createSession,
   getSession,
   postMessage,
+  resetSession,
   type SessionState,
 } from "./api.ts";
+import { LedgerPanel } from "./LedgerPanel.tsx";
+import { PolicyPanel } from "./PolicyPanel.tsx";
 import {
   buildThreadEntries,
   composerState,
@@ -175,6 +179,8 @@ export function Inbox({ view }: { view: InboxView }) {
   const [composerText, setComposerText] = useState("");
   const [pending, setPending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
   const threadRef = useRef<HTMLDivElement | null>(null);
 
@@ -240,9 +246,30 @@ export function Inbox({ view }: { view: InboxView }) {
     }
   }
 
+  async function handleReset() {
+    if (resetting) {
+      return;
+    }
+    setResetting(true);
+    setResetError(null);
+    try {
+      const fresh = await resetSession();
+      setState(fresh);
+      setComposerText("");
+      setSendError(null);
+      setExpandedOverrides({});
+    } catch (err) {
+      setResetError(
+        err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setResetting(false);
+    }
+  }
+
   if (!state) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+      <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-3 px-6 text-center">
         {loadError ? (
           <>
             <p role="alert" className="text-sm text-red-700">
@@ -264,10 +291,10 @@ export function Inbox({ view }: { view: InboxView }) {
   }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
+    <section className="flex flex-1 flex-col">
       <div
         ref={threadRef}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3"
+        className="flex h-[58dvh] shrink-0 flex-col gap-2 overflow-y-auto px-3 py-3"
         role="log"
         aria-label="Conversation"
       >
@@ -360,6 +387,17 @@ export function Inbox({ view }: { view: InboxView }) {
             Send
           </button>
         </form>
+      </div>
+
+      <div className="space-y-6 border-t border-neutral-200 bg-white px-3 py-4">
+        <LedgerPanel
+          state={state}
+          onReset={() => void handleReset()}
+          resetting={resetting}
+          resetError={resetError}
+        />
+        <PolicyPanel state={state} />
+        <AccuracyPanel />
       </div>
     </section>
   );
