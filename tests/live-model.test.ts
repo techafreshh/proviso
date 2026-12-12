@@ -169,6 +169,53 @@ describe("LiveModelClient request shape", () => {
     expect(body.response_format.json_schema.name).toBe("extract_charter");
   });
 
+  it("draft names the draft schema and returns the parsed output", async () => {
+    const validDraft = { subject: "Change order", body: "Hello", bullets: ["One"] };
+    const { calls, fetchFn } = scripted([jsonResponse(validDraft)]);
+    const clock = fakeClock();
+    const client = new LiveModelClient({
+      apiKey: KEY,
+      fetchFn,
+      now: clock.now,
+      sleep: clock.sleep,
+    });
+    const result = await client.draft({
+      draftType: "change_order",
+      askText: "add a blog",
+      verifiedLines: ["blog content and ongoing posts are not included"],
+      styleNotes: "warm, short",
+    });
+    expect(result).toEqual(validDraft);
+    expect(calls).toHaveLength(1);
+    const body = calls[0]?.body as { response_format: { json_schema: { name: string } } };
+    expect(body.response_format.json_schema.name).toBe("draft");
+  });
+
+  it("draft discards a schema-invalid sample and throws LlmError naming the draft shape", async () => {
+    const { calls, fetchFn } = scripted([
+      jsonResponse({ subject: "x" }),
+      jsonResponse({ subject: "x" }),
+    ]);
+    const clock = fakeClock();
+    const client = new LiveModelClient({
+      apiKey: KEY,
+      fetchFn,
+      now: clock.now,
+      sleep: clock.sleep,
+    });
+    const error = await client
+      .draft({
+        draftType: "change_order",
+        askText: "add a blog",
+        verifiedLines: [],
+        styleNotes: "",
+      })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LlmError);
+    expect((error as Error).message).toContain("draft");
+    expect(calls).toHaveLength(2);
+  });
+
   it("rejects an over-long message before any HTTP call", async () => {
     const { calls, fetchFn } = scripted([]);
     const clock = fakeClock();

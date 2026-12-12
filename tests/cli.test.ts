@@ -75,6 +75,18 @@ const decideInput = {
   hoursGuess: 10,
 };
 
+// A 0.5h rate-card item within the cap: P2 when goodwill remains, P3
+// when the 2h/month budget is exhausted — the sensitive case for
+// goodwill-given validation below.
+const smallDecideInput = {
+  ...decideInput,
+  text: "change the phone number on the footer",
+  kind: "revision",
+  citedQuotes: [] as string[],
+  rateCardItems: ["Contact-detail change"],
+  hoursGuess: 0.5,
+};
+
 const expectedDecision = { rule: "P3", action: "quote", by: "policy" };
 
 interface CliResult {
@@ -474,6 +486,93 @@ describe("proviso decide (pure)", () => {
     ]);
     expect(result.code).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+  });
+
+  it("exhausted goodwill budget flips the small ask to P3 in every shape; zero given is P2", async () => {
+    for (const [name, value] of [
+      ["flat-exhausted.json", { ...smallDecideInput, charter: baseCharter, goodwillHoursGiven: 2 }],
+      [
+        "flat-nested-exhausted.json",
+        { ...smallDecideInput, charter: baseCharter, goodwill: { hoursGiven: 2 } },
+      ],
+      [
+        "canon-input-exhausted.json",
+        { input: { ...smallDecideInput, goodwillHoursGiven: 2 }, charter: baseCharter },
+      ],
+    ] as const) {
+      const result = await cli(["decide", writeJson(name, value)]);
+      expect(result.code).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual(expectedDecision);
+    }
+    const zero = await cli([
+      "decide",
+      writeJson("flat-zero.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        goodwillHoursGiven: 0,
+      }),
+    ]);
+    expect(zero.code).toBe(0);
+    expect(JSON.parse(zero.stdout)).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+  });
+
+  it("negative or non-numeric goodwill in any present source exits 2, never P2", async () => {
+    const infPath = join(dir, "inf-goodwill.json");
+    const infText = JSON.stringify({ ...smallDecideInput, charter: baseCharter });
+    // 1e999 parses to Infinity in JS JSON.parse; the finite check must catch it.
+    writeFileSync(infPath, `${infText.slice(0, -1)},"goodwillHoursGiven":1e999}`);
+    const minimalAsk = {
+      id: "ask_1",
+      messageId: "msg_1",
+      class: "quote",
+      votes: ["quote", "quote", "quote"],
+      decision: expectedDecision,
+    };
+    for (const path of [
+      // Negative nested goodwill object (flat and canonical shapes).
+      writeJson("flat-neg-nested.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        goodwill: { hoursGiven: -5 },
+      }),
+      writeJson("canon-neg-nested.json", {
+        input: smallDecideInput,
+        charter: baseCharter,
+        goodwill: { hoursGiven: -5 },
+      }),
+      // Negative goodwillHoursGiven inside the canonical input.
+      writeJson("canon-input-neg.json", {
+        input: { ...smallDecideInput, goodwillHoursGiven: -5 },
+        charter: baseCharter,
+      }),
+      // Present-but-invalid direct values are rejected, not coerced to 0.
+      writeJson("flat-direct-neg.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        goodwillHoursGiven: -5,
+      }),
+      writeJson("flat-direct-string.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        goodwillHoursGiven: "2",
+      }),
+      writeJson("flat-nested-string.json", {
+        ...smallDecideInput,
+        charter: baseCharter,
+        goodwill: { hoursGiven: "2" },
+      }),
+      writeJson("ask-neg-goodwill.json", {
+        ...minimalAsk,
+        charter: baseCharter,
+        goodwillHoursGiven: -5,
+      }),
+      infPath,
+    ]) {
+      const result = await cli(["decide", path]);
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe("");
+      expect(JSON.parse(result.stderr).error.code).toBe("invalid_input");
+    }
   });
 
   it("malformed JSON, missing charter and bad winningClass exit 2 invalid_input", async () => {

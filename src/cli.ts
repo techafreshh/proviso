@@ -303,18 +303,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function goodwillGivenFrom(record: Record<string, unknown>, nested?: unknown): number {
-  const direct = record.goodwillHoursGiven;
-  if (typeof direct === "number" && Number.isFinite(direct) && direct >= 0) {
-    return direct;
+  // Every present goodwill-given source is validated the same way: a
+  // present-but-invalid value is malformed input (exit 2), never silently
+  // coerced to 0, and a negative value must not inflate the remaining
+  // budget in decide(). Absent sources default to 0 below.
+  const candidates: unknown[] = [];
+  if (record.goodwillHoursGiven !== undefined) {
+    candidates.push(record.goodwillHoursGiven);
   }
-  const goodwill = record.goodwill;
-  if (isRecord(goodwill) && typeof goodwill.hoursGiven === "number") {
-    return goodwill.hoursGiven;
+  if (isRecord(record.goodwill) && record.goodwill.hoursGiven !== undefined) {
+    candidates.push(record.goodwill.hoursGiven);
   }
-  if (isRecord(nested) && typeof nested.goodwillHoursGiven === "number") {
-    return nested.goodwillHoursGiven;
+  if (isRecord(nested)) {
+    if (nested.goodwillHoursGiven !== undefined) {
+      candidates.push(nested.goodwillHoursGiven);
+    }
+    if (isRecord(nested.goodwill) && nested.goodwill.hoursGiven !== undefined) {
+      candidates.push(nested.goodwill.hoursGiven);
+    }
   }
-  return 0;
+  for (const candidate of candidates) {
+    if (typeof candidate !== "number" || !Number.isFinite(candidate) || candidate < 0) {
+      throw new CliError(
+        "invalid_input",
+        2,
+        "Goodwill given must be a finite number greater than or equal to 0.",
+      );
+    }
+  }
+  return candidates.length > 0 ? (candidates[0] as number) : 0;
 }
 
 function deriveDecideInput(ask: Record<string, unknown>) {
@@ -364,6 +381,14 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
     throw new CliError("invalid_input", 2, `File "${path}" must contain a JSON object.`);
   }
 
+  // Validate (and resolve) goodwill given before any replay shortcut:
+  // a present-but-invalid value is malformed input on every path, even
+  // one that returns a recorded decision without recomputing.
+  const goodwillGiven = goodwillGivenFrom(
+    parsed,
+    isRecord(parsed.input) ? parsed.input : undefined,
+  );
+
   // A recorded Ask record: either the top level itself or { ask, ... }.
   const askRecord: Record<string, unknown> | undefined = isRecord(parsed.ask)
     ? parsed.ask
@@ -398,24 +423,19 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
   }
 
   let rawInput: unknown;
-  let goodwillGiven = 0;
   if (isRecord(parsed.input)) {
     // Canonical: { input: DecideInput, charter, goodwillHoursGiven? }
     rawInput = parsed.input;
-    goodwillGiven = goodwillGivenFrom(parsed, parsed.input);
   } else if (askRecord !== undefined) {
     // A recorded Ask plus charter: derive the DecideInput from the record
     // and recompute. Checked before the flat shape, which an Ask record
     // would otherwise shadow via its shared votes/confidence fields.
     rawInput = deriveDecideInput(askRecord);
-    goodwillGiven = goodwillGivenFrom(parsed);
   } else if ("winningClass" in parsed) {
     // Flat: DecideInput fields at top level beside charter.
     rawInput = parsed;
-    goodwillGiven = goodwillGivenFrom(parsed);
   } else {
     rawInput = parsed;
-    goodwillGiven = goodwillGivenFrom(parsed);
   }
 
   const inputResult = DecideInputSchema.safeParse(rawInput);
