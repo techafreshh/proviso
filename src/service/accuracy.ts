@@ -41,8 +41,9 @@ export interface AccuracyPayload {
   // carries no parseable stored metrics.
   storedMetrics?: AccuracyMetrics;
   stored_metrics?: AccuracyMetrics;
-  // Null when the file carries no stored metrics to compare against,
-  // otherwise whether every stored field equals the recomputed value.
+  // Null when the file carries no stored metrics to compare against;
+  // false when a stored copy is present but malformed or any field
+  // differs from the recomputed value; true when all fields match.
   metricsMatch: boolean | null;
 }
 
@@ -345,6 +346,10 @@ export function scoreLastRunText(text: string): AccuracyPayload | null {
     payload.storedMetrics = storedMetrics;
     payload.stored_metrics = storedMetrics;
     payload.metricsMatch = metricsEqual(storedMetrics, metrics);
+  } else if (isRecord(parsed) && "metrics" in parsed && parsed.metrics !== undefined) {
+    // A stored copy is present but unparseable (wrong types or missing
+    // fields): flag the disagreement rather than treating it as absent.
+    payload.metricsMatch = false;
   }
   if (typeof modelRaw === "string" && modelRaw.length > 0) {
     payload.model = modelRaw;

@@ -197,6 +197,24 @@ describe("accuracy panel data", () => {
     expect(disagreement?.recomputed.class_accuracy).toBe(0.6667);
   });
 
+  it("a malformed stored copy still flags a disagreement with no stored values to show", async () => {
+    const malformed = structuredClone(RUN_FILE) as unknown as {
+      items: unknown[];
+      metrics: Record<string, unknown>;
+    };
+    malformed.metrics.class_accuracy = "0.99";
+    const { fetchImpl } = makeInbox(new FakeModelClient(), async () => JSON.stringify(malformed));
+
+    const payload = await getAccuracy(fetchImpl);
+    expect(payload.metricsMatch).toBe(false);
+    expect(payload.storedMetrics).toBeUndefined();
+
+    const disagreement = accuracyDisagreement(payload);
+    expect(disagreement).not.toBeNull();
+    expect(disagreement?.stored).toBeNull();
+    expect(disagreement?.recomputed.class_accuracy).toBe(0.6667);
+  });
+
   it("a missing run file rejects with the 503 accuracy_unavailable error", async () => {
     const { fetchImpl } = makeInbox(new FakeModelClient(), async () => null);
     const err = await getAccuracy(fetchImpl).catch((e: unknown) => e);

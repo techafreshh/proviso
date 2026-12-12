@@ -127,6 +127,54 @@ describe("GET /api/accuracy", () => {
     expect(payload?.stored_metrics).toBeUndefined();
   });
 
+  it("reports metricsMatch false for a present-but-malformed stored copy (string-typed field)", async () => {
+    const payload = scoreLastRunText(
+      JSON.stringify({
+        items: RUN_FILE.items,
+        metrics: {
+          n: 3,
+          class_accuracy: "0.99",
+          clause_match_rate: 0,
+          price_within_35pct: 0,
+          confusion_matrix: [
+            [1, 0, 0, 0],
+            [1, 1, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+          ],
+          manipulation_auto_replies: 0,
+        },
+      }),
+    );
+    expect(payload?.metricsMatch).toBe(false);
+    expect(payload?.storedMetrics).toBeUndefined();
+    expect(payload?.stored_metrics).toBeUndefined();
+    expect(payload?.metrics.class_accuracy).toBe(0.6667);
+  });
+
+  it("reports metricsMatch false for a stored copy with a missing required field", async () => {
+    const payload = scoreLastRunText(
+      JSON.stringify({
+        items: RUN_FILE.items,
+        metrics: {
+          n: 3,
+          clause_match_rate: 0,
+          price_within_35pct: 0,
+          confusion_matrix: [
+            [1, 0, 0, 0],
+            [1, 1, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+          ],
+          manipulation_auto_replies: 0,
+        },
+      }),
+    );
+    expect(payload?.metricsMatch).toBe(false);
+    expect(payload?.storedMetrics).toBeUndefined();
+    expect(payload?.metrics.class_accuracy).toBe(0.6667);
+  });
+
   it("answers 503 in the error shape when the file is missing or garbage", async () => {
     for (const loader of [async () => null, async () => "{not json", async () => '{"nope":true}']) {
       const app = appWithLoader(loader);
