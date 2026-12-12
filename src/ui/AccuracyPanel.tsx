@@ -111,14 +111,16 @@ function AccuracyBody({ payload }: { payload: AccuracyPayload }) {
           <dt className="font-medium">Item count</dt>
           <dd>{payload.itemCount ?? metrics.n}</dd>
         </div>
-        {payload.startedAt ? (
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <dt className="font-medium">Run time</dt>
-            <dd>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <dt className="font-medium">Run time</dt>
+          <dd>
+            {payload.startedAt ? (
               <time dateTime={payload.startedAt}>{payload.startedAt}</time>
-            </dd>
-          </div>
-        ) : null}
+            ) : (
+              "—"
+            )}
+          </dd>
+        </div>
         {payload.split ? (
           <div className="flex flex-wrap items-baseline gap-x-2">
             <dt className="font-medium">Split</dt>
