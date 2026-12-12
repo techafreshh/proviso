@@ -5,6 +5,7 @@
     "module": "ESNext",
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "jsx": "react-jsx",
     "isolatedModules": true,
     "moduleDetection": "force",

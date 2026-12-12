@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Keep the composer clear of the device home indicator on phones. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
