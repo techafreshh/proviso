@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "proviso",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/healthz", "/healthz/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Placeholder id: the operator replaces this with the id printed by
+      // `wrangler d1 create proviso-db` after this skeleton merges (PRD Appendix E).
+      "database_name": "proviso-db",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}
