@@ -14,6 +14,7 @@ function input(overrides: Partial<PolicyInput> = {}): PolicyInput {
     grounded: true,
     manipulationSuspected: false,
     insufficientSamples: false,
+    estimateBasis: "rate_card",
     estimateHours: 10,
     capHours: 0.75,
     remainingGoodwillHours: 2,
@@ -140,6 +141,22 @@ describe("evaluatePolicy rows at the 0.55/0.80 boundaries", () => {
     expect(evaluatePolicy(input({ ...base, estimateHours: null })).rule).toBe("P3");
     // Below 0.80 an over-cap goodwill-eligible ask is P4, never P2.
     expect(evaluatePolicy(input({ ...base, confidence: 0.67, estimateHours: 5 })).rule).toBe("P4");
+  });
+
+  it("never gives away a guess: P2 requires a rate-card basis, model or null falls through", () => {
+    const base = { finalClass: "goodwill-eligible", estimateHours: 0.25, confidence: 1 } as const;
+    expect(evaluatePolicy(input({ ...base, estimateBasis: "model" }))).toEqual({
+      rule: "P3",
+      action: "quote",
+      by: "policy",
+    });
+    expect(evaluatePolicy(input({ ...base, estimateBasis: "model", confidence: 0.67 })).rule).toBe(
+      "P4",
+    );
+    expect(evaluatePolicy(input({ ...base, estimateBasis: null })).rule).toBe("P3");
+    expect(evaluatePolicy(input({ ...base, estimateBasis: null, confidence: 0.67 })).rule).toBe(
+      "P4",
+    );
   });
 
   it("P3 quote or goodwill-eligible at >= 0.80", () => {

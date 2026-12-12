@@ -3,6 +3,7 @@ import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { EvalUsageError, runScore } from "../eval/score.ts";
 import { tallySamples } from "./core/confidence.ts";
 import { CONFIG } from "./core/config.ts";
 import { decide } from "./core/decide.ts";
@@ -21,6 +22,7 @@ import { createModelClient, type FetchFn, LlmConfigError, type SleepFn } from ".
 import { buildCharterDigest } from "./llm/prompts.ts";
 
 export interface CliDeps {
+  cwd?: string;
   env: Record<string, string | undefined>;
   fetchFn?: FetchFn;
   now?: () => number;
@@ -44,7 +46,7 @@ class CliError extends Error {
 }
 
 const USAGE =
-  'Usage: proviso charter --text <file> | proviso classify --charter <file> --message "<text>" | proviso decide <ask.json>';
+  'Usage: proviso charter --text <file> | proviso classify --charter <file> --message "<text>" | proviso decide <ask.json> | proviso score <last_run.json>';
 
 const HELP = {
   usage: USAGE,
@@ -54,6 +56,8 @@ const HELP = {
     classify:
       'proviso classify --charter <file> --message "<text>" — ask records with votes, verification and confidence',
     decide: "proviso decide <ask.json> — the Decision, pure: no network, no database",
+    score:
+      "proviso score eval/last_run.json — metrics recomputed from per-item results, no backend",
   },
   exitCodes: { success: 0, modelError: 1, usageOrInputError: 2 },
 };
@@ -454,6 +458,14 @@ async function runDecide(args: ParsedArgs): Promise<unknown> {
   return decide(inputResult.data, charter, { hoursGiven: goodwillGiven }).decision;
 }
 
+async function runScoreCommand(args: ParsedArgs, deps: CliDeps): Promise<unknown> {
+  rejectExtra(args, [], args.positional.length);
+  if (args.positional.length > 1) {
+    throw new CliError("usage_error", 2, `Unexpected positional arguments. ${USAGE}`);
+  }
+  return runScore({ cwd: deps.cwd ?? process.cwd() }, args.positional[0]);
+}
+
 export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
   try {
     const args = parseArgs(argv);
@@ -480,13 +492,21 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
       case "decide":
         output = await runDecide(args);
         break;
+      case "score":
+        output = await runScoreCommand(args, deps);
+        break;
       default:
         throw new CliError("usage_error", 2, `Unknown command "${args.command}". ${USAGE}`);
     }
     deps.stdout(`${JSON.stringify(output, null, 2)}\n`);
     return 0;
   } catch (error) {
-    const cliError = error instanceof CliError ? error : asModelError(error);
+    const cliError =
+      error instanceof CliError
+        ? error
+        : error instanceof EvalUsageError
+          ? new CliError(error.code, error.exitCode, error.message)
+          : asModelError(error);
     deps.stderr(
       `${JSON.stringify({ error: { code: cliError.code, message: cliError.message } })}\n`,
     );

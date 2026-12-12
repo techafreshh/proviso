@@ -71,15 +71,19 @@ export function decide(
         )
       : null;
 
-  const finalClass: AskClass =
+  const provisionalClass: AskClass =
     input.winningClass === "quote" &&
     input.kind !== "question" &&
     estimate !== null &&
+    estimate.basis === "rate_card" &&
     estimate.hours <= charter.goodwill.perItemCapHours
       ? "goodwill-eligible"
       : input.winningClass;
 
-  const grounded = isGrounded(finalClass, verifiedKinds, charter);
+  const grounded = isGrounded(provisionalClass, verifiedKinds, charter);
+  // An ungrounded ask is never quoted or included: its recorded final class
+  // is ambiguous, whatever the model suggested (PRD §6 grounding).
+  const finalClass: AskClass = grounded ? provisionalClass : "ambiguous";
   const confidence = grounded ? input.confidence : 0;
   const remainingGoodwillHours = Math.max(
     0,
@@ -93,6 +97,7 @@ export function decide(
     grounded,
     manipulationSuspected: input.manipulation.suspected,
     insufficientSamples: input.insufficientSamples ?? false,
+    estimateBasis: estimate?.basis ?? null,
     estimateHours: estimate?.hours ?? null,
     capHours: charter.goodwill.perItemCapHours,
     remainingGoodwillHours,

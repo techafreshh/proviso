@@ -453,7 +453,7 @@ describe("proviso decide (pure)", () => {
     expect(JSON.parse(result.stdout)).toEqual(expectedDecision);
   });
 
-  it("Ask without a recorded decision recomputes with per-item model hours", async () => {
+  it("Ask without a recorded decision recomputes with per-item model hours, never P2 on a guess", async () => {
     const ask = {
       id: "ask_1",
       messageId: "msg_1",
@@ -485,7 +485,8 @@ describe("proviso decide (pure)", () => {
       writeJson("ask-nodecision.json", { ...ask, charter: baseCharter }),
     ]);
     expect(result.code).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual({ rule: "P2", action: "goodwill", by: "policy" });
+    // Model-basis items are a guess: recompute can never be P2, however small.
+    expect(JSON.parse(result.stdout)).toEqual(expectedDecision);
   });
 
   it("exhausted goodwill budget flips the small ask to P3 in every shape; zero given is P2", async () => {
