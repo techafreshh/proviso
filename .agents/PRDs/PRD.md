@@ -357,6 +357,7 @@ The same routes run in two places, each with its own store and its own static se
 - **Every test and every scenario runs with no key.** Tests and the Node entry default to `fake`. The live model is called only by `npx proviso eval`, in the eval issue.
 - **`start` is `npm start`.** One foreground process. It reads `$PORT` and never hardcodes a port.
 - **CI ships in the first issue.** On every pull request: install, lint, type check, tests. The factory gates merges on every check a PR reports.
+- **The API error contract ships in the first issue.** An unknown path under `/api/*` answers 404 in the §10 error shape. Malformed input never produces a 500.
 - **Deploy from CI.** On every merge to main a workflow runs `wrangler deploy`, using two repository secrets the operator adds (Appendix E). Until they exist it skips and says so.
 - **Operator steps are never issues.** Appendix E is Techa's.
 - **No other repo's code.** No lap reads or copies from any other repo by this owner. The scaffold comes from Cloudflare's current template and the packages from npm.
@@ -523,6 +524,8 @@ Errors have one shape:
 ```json
 { "error": { "code": "message_too_long", "message": "Keep it under 300 characters." } }
 ```
+
+Unknown paths under `/api/*` answer 404 in this same shape.
 
 ### CLI
 

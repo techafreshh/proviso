@@ -29,7 +29,7 @@ Proviso is the scope-creep to change-order agent for freelancers and small agenc
 5. **No code from any other repo by this owner.** The hackathon requires all building inside its window. Do not read or copy from second-brain, Kintsugi, Gatekeep, Chaperone, FOOTING, reins or any other techafreshh repo. Use the scaffold template and npm packages.
 6. **The major versions are new.** Hono 5, Vite 8, TypeScript 7, Tailwind 4, Wrangler 4, Zod 4 and Vitest 5. Read each package's current quickstart before you use it. Do not code from memory of older majors.
 7. **Amounts are computed, never typed.** Prices, budgets and accuracy come from code. Draft prose contains no amounts.
-8. **Keep the verifier's contract.** `npm start` on `$PORT`, `/healthz`, 4xx on malformed input, 404 on an unknown id, never a 500 for bad input.
+8. **Keep the verifier's contract.** `npm start` on `$PORT`, `/healthz`, 4xx on malformed input, 404 on an unknown id, never a 500 for bad input. Every error under `/api/*`, including an unknown path, uses the error shape in PRD §10.
 
 ## Layout
 
