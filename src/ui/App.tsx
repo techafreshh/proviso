@@ -1,11 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AccuracyPanel } from "./AccuracyPanel.tsx";
+import { loadState, resetSession, type SessionState } from "./api.ts";
+import { CharterPanel } from "./CharterPanel.tsx";
 import { Inbox } from "./Inbox.tsx";
-import type { InboxView } from "./thread.ts";
+import { LedgerPanel } from "./LedgerPanel.tsx";
+import { OwnerDesk } from "./OwnerDesk.tsx";
+import { PolicyPanel } from "./PolicyPanel.tsx";
 
-// The Client/Owner switch is view-only: it changes which details the inbox
-// reveals and fires no requests, so the session state is untouched by it.
+// Host: the Client/Owner switch, the owner surfaces (desk + charter panel),
+// and the inbox. Entering the owner view reloads the §10 state, and the
+// inbox reloads on mount, so a decision made on one side is visible on the
+// other without either side inventing fields. The ledger, policy and
+// accuracy panels render in the owner view here and inside the inbox on
+// the client view, so they stay reachable from either side.
+
+type View = "client" | "owner";
+
 export function App() {
-  const [view, setView] = useState<InboxView>("client");
+  const [state, setState] = useState<SessionState | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("owner");
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (view !== "owner") {
+      return;
+    }
+    let cancelled = false;
+    loadState()
+      .then((next) => {
+        if (!cancelled) {
+          setState(next);
+          setLoadError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : "The session could not be loaded.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [view]);
+
+  async function handleReset() {
+    if (resetting) {
+      return;
+    }
+    setResetting(true);
+    setResetError(null);
+    try {
+      setState(await resetSession());
+    } catch (err: unknown) {
+      setResetError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setResetting(false);
+    }
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-50">
@@ -41,9 +94,39 @@ export function App() {
           </fieldset>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-3xl">
-        <Inbox view={view} />
-      </main>
+
+      {view === "client" ? (
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-3xl">
+          <Inbox view="client" />
+        </main>
+      ) : (
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-3 py-4 sm:max-w-3xl">
+          <p className="text-sm text-neutral-600">
+            Prepares a human decision — it does not replace reading the contract.
+          </p>
+          {loadError !== null && state === null ? (
+            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+              {loadError}
+            </p>
+          ) : state === null ? (
+            <p className="text-sm text-neutral-600">Loading…</p>
+          ) : (
+            <>
+              <OwnerDesk state={state} onState={setState} />
+              <CharterPanel key={state.session.id} state={state} onState={setState} />
+              <LedgerPanel
+                state={state}
+                onReset={() => void handleReset()}
+                resetting={resetting}
+                pending={false}
+                resetError={resetError}
+              />
+              <PolicyPanel state={state} />
+              <AccuracyPanel />
+            </>
+          )}
+        </main>
+      )}
     </div>
   );
 }
