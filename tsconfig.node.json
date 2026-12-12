@@ -26,6 +26,7 @@
     "src/llm",
     "src/service",
     "src/store",
+    "eval",
     "tests"
   ]
 }

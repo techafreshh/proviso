@@ -21,3 +21,28 @@ npm start       # serves on $PORT (default 8787); GET /healthz answers {"ok":tru
 `npm start` also works before a build (it serves a minimal shell until `dist/client` exists).
 For development with hot reload, run `npm run dev`. Tests run offline with no key: `npm test`.
 Lint, format and type check: `npm run check`.
+
+## Accuracy (eval gate)
+
+The labelled eval set is `eval/set.jsonl` (60 items, 5 charters, fixed 40 tuning / 20 held-out split). The numbers below are copied from `npx proviso score eval/last_run.json` run against the committed `eval/last_run.json` — they are recomputed from per-item results, never typed into the page by hand:
+
+| Field | Value |
+|---|---|
+| Model | `meta/muse-ember-1.1:free` |
+| k | 3 |
+| Held-out items / labelled asks scored | 20 items / 23 asks (`n: 23`) |
+| Class accuracy | 0.8261 |
+| Clause-match rate | 1 |
+| Price within ±35% | 0.7 |
+| Manipulation auto-replies | 0 |
+
+Disclosure: First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue.
+
+**Gate outcome: two-way mode.** Held-out class accuracy 0.8261 is below the 0.85 gate, so the three-way classifier does not ship as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"two-way"`, stated openly here per kill rule 1. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`.
+
+Reproduce:
+
+```sh
+npx proviso eval --split heldout   # live backend only; single pass, never resumes
+npx proviso score eval/last_run.json   # offline; recomputes the metrics above
+```

@@ -2,7 +2,12 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeMetrics, type EvalAskResult, scoredClassFor } from "../eval/score.ts";
+import {
+  computeMetrics,
+  type EvalAskResult,
+  LastRunSchema,
+  scoredClassFor,
+} from "../eval/score.ts";
 import { runCli } from "../src/cli.ts";
 
 function row(partial: Partial<EvalAskResult>): EvalAskResult {
@@ -103,6 +108,29 @@ describe("computeMetrics uses the derived scored class", () => {
       row({ expected: "ambiguous", predicted: "quote", boundary_confirmed: false }),
     ]);
     expect(metrics.class_accuracy).toBe(1);
+  });
+});
+
+describe("LastRunSchema disclosure", () => {
+  it("accepts an optional meta.disclosure and still scores the items", () => {
+    const parsed = LastRunSchema.parse({
+      meta: {
+        model: "m",
+        k: 3,
+        temperature: 0.7,
+        split: "heldout",
+        started_at: "2026-01-13T09:12:00Z",
+        duration_ms: 1,
+        commit: "abc",
+        disclosure: "First run scored 78.26% before the two decide rules were added.",
+      },
+      items: [row({})],
+    });
+    expect(parsed.meta.disclosure).toContain("78.26%");
+    expect(
+      LastRunSchema.parse({ meta: { ...parsed.meta, disclosure: undefined }, items: [row({})] })
+        .meta.disclosure,
+    ).toBeUndefined();
   });
 });
 

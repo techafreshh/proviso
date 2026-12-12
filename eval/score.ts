@@ -137,6 +137,7 @@ export const EvalMetaSchema = z.object({
   duration_ms: z.number().nonnegative(),
   commit: z.string().min(1),
   gate: GateSchema.optional(),
+  disclosure: z.string().optional(),
 });
 export type EvalMeta = z.infer<typeof EvalMetaSchema>;
 
@@ -284,7 +285,11 @@ function normaliseItem(raw: unknown): unknown {
       item[canonical] = item[alias];
     }
   }
-  if (item.estimate_basis === undefined && isRecord(item.estimate) && typeof item.estimate.basis === "string") {
+  if (
+    item.estimate_basis === undefined &&
+    isRecord(item.estimate) &&
+    typeof item.estimate.basis === "string"
+  ) {
     item.estimate_basis = item.estimate.basis;
   }
   return item;

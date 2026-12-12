@@ -1,0 +1,79 @@
+{
+  "id": "content-package",
+  "project": "Ledger & Ink — monthly content package",
+  "client": "Ledger & Ink",
+  "currency": "USD",
+  "sourceText": "Ledger & Ink proposal: four articles a month on agreed topics. A monthly newsletter assembled from the month's articles. One edit round per article is included. Video production is not included. Translation into other languages is not included. Social-media management is not included. Rate: $55 an hour. Podcast episode 6h. Video production 10h. Fix typo in published article 0.25h.",
+  "clauses": [
+    {
+      "id": "D1",
+      "kind": "deliverable",
+      "text": "Four articles a month on agreed topics",
+      "sourceQuote": "four articles a month on agreed topics",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "D2",
+      "kind": "deliverable",
+      "text": "Monthly newsletter assembled from the month's articles",
+      "sourceQuote": "a monthly newsletter assembled from the month's articles",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "R1",
+      "kind": "revision",
+      "text": "One edit round per article is included",
+      "sourceQuote": "one edit round per article is included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X1",
+      "kind": "exclusion",
+      "text": "Video production is excluded",
+      "sourceQuote": "video production is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X2",
+      "kind": "exclusion",
+      "text": "Translation into other languages is excluded",
+      "sourceQuote": "translation into other languages is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X3",
+      "kind": "exclusion",
+      "text": "Social-media management is excluded",
+      "sourceQuote": "social-media management is not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "B1",
+      "kind": "boundary",
+      "text": "The deliverables list is the complete scope; anything not listed is new work",
+      "sourceQuote": null,
+      "origin": "owner_confirmed",
+      "verified": true
+    }
+  ],
+  "rateCard": {
+    "hourlyRate": 55,
+    "items": [
+      { "name": "Podcast episode", "hours": 6 },
+      { "name": "Video production", "hours": 10 },
+      { "name": "Fix typo in published article", "hours": 0.25 }
+    ]
+  },
+  "goodwill": { "hoursPerMonth": 2, "perItemCapHours": 0.75, "autoReply": true },
+  "voice": {
+    "styleNotes": "warm, short, no jargon",
+    "sample": "Thanks for asking. Happy to help — I will confirm the details before we start."
+  },
+  "boundaryConfirmed": true
+}

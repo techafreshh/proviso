@@ -1,0 +1,87 @@
+{
+  "id": "brand-identity",
+  "project": "Harbour Studio — brand identity package",
+  "client": "Harbour Studio",
+  "currency": "USD",
+  "sourceText": "Harbour Studio proposal: three logo concepts for the primary brand mark. A brand-guideline document covering colour, type and logo use. Two rounds of revisions on the selected concept are included. Website design and build are not included. Trademark filing and legal clearance are not included. Photography and illustration are not included. Concepts beyond the first three are not included. Rate: $70 an hour. Extra logo concept 4h. Brand mascot 6h. Correct spelling on stationery 0.25h.",
+  "clauses": [
+    {
+      "id": "D1",
+      "kind": "deliverable",
+      "text": "Three logo concepts for the primary brand mark",
+      "sourceQuote": "three logo concepts for the primary brand mark",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "D2",
+      "kind": "deliverable",
+      "text": "Brand-guideline document covering colour, type and logo use",
+      "sourceQuote": "a brand-guideline document covering colour, type and logo use",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "R1",
+      "kind": "revision",
+      "text": "Two rounds of revisions on the selected concept are included",
+      "sourceQuote": "two rounds of revisions on the selected concept are included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X1",
+      "kind": "exclusion",
+      "text": "Website design and build are excluded",
+      "sourceQuote": "website design and build are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X2",
+      "kind": "exclusion",
+      "text": "Trademark filing and legal clearance are excluded",
+      "sourceQuote": "trademark filing and legal clearance are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X3",
+      "kind": "exclusion",
+      "text": "Photography and illustration are excluded",
+      "sourceQuote": "photography and illustration are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "X4",
+      "kind": "exclusion",
+      "text": "Logo concepts beyond the first three are excluded",
+      "sourceQuote": "concepts beyond the first three are not included",
+      "origin": "proposal",
+      "verified": true
+    },
+    {
+      "id": "B1",
+      "kind": "boundary",
+      "text": "The deliverables list is the complete scope; anything not listed is new work",
+      "sourceQuote": null,
+      "origin": "owner_confirmed",
+      "verified": true
+    }
+  ],
+  "rateCard": {
+    "hourlyRate": 70,
+    "items": [
+      { "name": "Extra logo concept", "hours": 4 },
+      { "name": "Brand mascot", "hours": 6 },
+      { "name": "Correct spelling on stationery", "hours": 0.25 }
+    ]
+  },
+  "goodwill": { "hoursPerMonth": 2, "perItemCapHours": 0.75, "autoReply": true },
+  "voice": {
+    "styleNotes": "warm, short, no jargon",
+    "sample": "Thanks for asking. Happy to help — I will confirm the details before we start."
+  },
+  "boundaryConfirmed": true
+}
