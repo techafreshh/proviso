@@ -10,7 +10,7 @@ import { normaliseText } from "../core/verify.ts";
 import { type ModelClient, parseDraftOutput } from "../llm/client.ts";
 
 // Drafting service (PRD F9): the model writes words in the owner's voice,
-// code injects every amount, and prose that invents a differing amount is
+// code injects every amount, and prose carrying any number at all is
 // rejected in favour of a plain code-written estimate. This layer never
 // decides and never sends: it returns a new Ask with drafts stored and the
 // status copied untouched, so nothing reaches the client without the owner.
@@ -26,7 +26,6 @@ export const DRAFT_TYPES_BY_RULE: Record<DecisionRule, DraftType[]> = {
 };
 
 const ESTIMATE_TYPES = new Set<DraftType>(["change_order", "client_note", "hold_note", "nudge"]);
-const NO_AMOUNT_TYPES = new Set<DraftType>(["answer", "clarifying_question"]);
 
 function trimNumber(value: number): string {
   const rounded = Math.round(value * 100) / 100;
@@ -39,8 +38,7 @@ function trimNumber(value: number): string {
 export function formatMoney(amount: number, currency = "USD"): string {
   const trimmed = trimNumber(amount);
   const curr = currency.trim();
-  // "$" is the USD symbol the scan normalises to USD, so it must render in
-  // the canonical no-space form ($600), not "$ 600".
+  // USD renders in the canonical no-space form ($600), not "$ 600".
   if (curr === "$" || curr.toUpperCase() === "USD") {
     return `$${trimmed}`;
   }
@@ -143,437 +141,104 @@ export function plainEstimateText(ask: Ask, charter: Charter, draftType: DraftTy
   return [intro, ...injected].join("\n");
 }
 
-// Amount tokens are numbers carrying a currency or an hour unit. Bare
-// referential numbers ("3 posts", "two rounds") are not amounts. Money
-// tokens keep their currency: a token in any currency other than the
-// charter's differs from the computed estimate even when the number
-// happens to match (prose "€600" invents a price the code never quoted),
-// so the whole draft is rejected rather than deduped against the
-// code-injected line.
-const NUM_PATTERN = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
-const SYMBOL_CURRENCIES: Record<string, string> = { $: "USD", "€": "EUR", "£": "GBP", "¥": "JPY" };
-const WORD_CURRENCIES: Record<string, string> = {
-  dollar: "USD",
-  dollars: "USD",
-  euro: "EUR",
-  euros: "EUR",
-  pound: "GBP",
-  pounds: "GBP",
-  yen: "JPY",
-  buck: "USD",
-  bucks: "USD",
-  franc: "CHF",
-  francs: "CHF",
-  peso: "MXN",
-  pesos: "MXN",
-  rupee: "INR",
-  rupees: "INR",
-  rand: "ZAR",
-  shekel: "ILS",
-  shekels: "ILS",
-  zloty: "PLN",
-  zlotys: "PLN",
-  forint: "HUF",
-  forints: "HUF",
-  baht: "THB",
-  dong: "VND",
-  ringgit: "MYR",
-  rupiah: "IDR",
-  kuna: "HRK",
-  naira: "NGN",
-  cedi: "GHS",
-  // Ambiguous currency words keep their own uppercased form as a sentinel
-  // currency, so they still count as money that must match the charter.
-  kroner: "KRONER",
-  krone: "KRONE",
-  kronor: "KRONOR",
-  koruna: "KORUNA",
-  dinar: "DINAR",
-  dinars: "DINAR",
-  dirham: "DIRHAM",
-  dirhams: "DIRHAM",
-  riyal: "RIYAL",
-  riyals: "RIYAL",
-  shilling: "SHILLING",
-  shillings: "SHILLING",
-  lira: "LIRA",
-  leu: "LEU",
-  lei: "LEI",
-  lev: "LEV",
-};
-const WORD_CURRENCY_PATTERN = Object.keys(WORD_CURRENCIES).join("|");
-// Three-letter codes recognised even when written lowercase; an all-
-// uppercase three-letter token adjacent to a number is treated as a code
-// regardless (CHF, CAD, ...), while ordinary lowercase words ("for 600")
-// are not money.
-const KNOWN_CURRENCY_CODES = new Set([
-  "usd",
-  "eur",
-  "gbp",
-  "jpy",
-  "chf",
-  "cad",
-  "aud",
-  "nzd",
-  "hkd",
-  "sgd",
-  "sek",
-  "nok",
-  "dkk",
-  "isk",
-  "pln",
-  "czk",
-  "huf",
-  "try",
-  "ils",
-  "aed",
-  "sar",
-  "qar",
-  "kwd",
-  "inr",
-  "pkr",
-  "lkr",
-  "npr",
-  "zar",
-  "mxn",
-  "brl",
-  "ars",
-  "clp",
-  "cop",
-  "pen",
-  "vnd",
-  "thb",
-  "myr",
-  "idr",
-  "php",
-  "cny",
-  "twd",
-  "krw",
-  "rub",
-  "uah",
-  "ron",
-  "bgn",
-  "rsd",
-  "ghs",
-  "ngn",
-  "kes",
-  "mad",
-  "egp",
-]);
-const HOURS_RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/gi;
+// The model writes no numbers at all (operator decision, Sat Dec 12 22:20
+// WAT): any digit, currency symbol, uppercase ISO 4217 code, or listed
+// number word in model-written prose rejects the draft in favour of the
+// plain template, which carries the same code-injected lines. Four
+// independent checks and nothing is parsed, so no phrasing can slip
+// between alternatives the way the retired parse-and-compare scan allowed
+// ("The total was 450 dollars." escaped it against a $600 estimate).
+// Counts are not an exception: quantities belong to the ask, the charter
+// and the rate card, and code injects them in the canonical lines.
+export const NUMBER_WORDS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+  "thirty",
+  "forty",
+  "fifty",
+  "sixty",
+  "seventy",
+  "eighty",
+  "ninety",
+  "hundred",
+  "thousand",
+  "million",
+  "billion",
+  "dozen",
+  "couple",
+  "grand",
+  "half",
+  "quarter",
+] as const;
 
-function normaliseCurrency(currency: string): string {
-  const trimmed = currency.trim();
-  const symbolCurrency = SYMBOL_CURRENCIES[trimmed];
-  if (symbolCurrency) {
-    return symbolCurrency;
-  }
-  const wordCurrency = WORD_CURRENCIES[trimmed.toLowerCase()];
-  return wordCurrency ?? trimmed.toUpperCase();
-}
+const DIGIT_RE = /\p{Nd}/u;
+const CURRENCY_SYMBOL_RE = /\p{Sc}/u;
+// Whole word = not adjacent to a Unicode letter, digit or underscore, so
+// "someone", "halfway" and "tone" stay clean while "Half" and "two." reject.
+const NUMBER_WORD_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(?:${NUMBER_WORDS.join("|")})(?![\\p{L}\\p{N}_])`,
+  "iu",
+);
+// ISO 4217 alphabetic codes, frozen at authoring time from
+// Intl.supportedValuesOf("currency") on Node 22; a static literal so the
+// rule cannot drift with the runtime's ICU data. Uppercase only.
+const ISO_4217_CODES =
+  "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN " +
+  "BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF " +
+  "CLP CNY COP CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN " +
+  "ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL " +
+  "HRK HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS " +
+  "KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD " +
+  "MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD " +
+  "NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR " +
+  "RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS " +
+  "SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD " +
+  "TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XDR " +
+  "XOF XPF XSU YER ZAR ZMW ZWG ZWL";
+const ISO_CODE_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(?:${ISO_4217_CODES.split(" ").join("|")})(?![\\p{L}\\p{N}_])`,
+  "u",
+);
 
-// Any adjacent three-letter code or currency word is a money token, not
-// just USD/EUR/GBP/JPY: "CHF 450", "CAD 450", "450 Swiss francs" and
-// "CA$600" all invent a price, so each must face the same charter-currency
-// check as a dollar amount.
-function moneyRegex(): RegExp {
-  return new RegExp(
-    `(?:\\b(?<letterPrefix>[A-Za-z]{1,3})(?<symbolWithPrefix>[$€£¥])\\s*(?<symbolWithPrefixAmount>${NUM_PATTERN})|(?<symbolPrefix>[$€£¥])\\s*(?<symbolPrefixAmount>${NUM_PATTERN})|\\b(?<codePrefix>[A-Za-z]{3})\\s*-?\\s*(?<codePrefixAmount>${NUM_PATTERN})|\\b(?<wordPrefix>${WORD_CURRENCY_PATTERN})\\s*(?<wordPrefixAmount>${NUM_PATTERN})|(?<wordSuffixAmount>${NUM_PATTERN})\\s*-?\\s*(?:swiss\\s+)?(?<wordSuffix>${WORD_CURRENCY_PATTERN})\\b|(?<codeSuffixAmount>${NUM_PATTERN})\\s*-?\\s*(?<codeSuffix>[A-Za-z]{3})\\b|(?<symbolSuffixAmount>${NUM_PATTERN})\\s*(?<symbolSuffix>[$€£¥]))`,
-    "gi",
-  );
-}
-
-function currencyCode(raw: string): string | undefined {
-  if (/^[A-Z]{3}$/.test(raw)) {
-    return raw;
-  }
-  const lower = raw.toLowerCase();
-  return KNOWN_CURRENCY_CODES.has(lower) ? lower.toUpperCase() : undefined;
-}
-
-const LETTER_SYMBOL_CURRENCIES: Record<string, string> = {
-  US: "USD",
-  CA: "CAD",
-  AU: "AUD",
-  HK: "HKD",
-  NZ: "NZD",
-  SG: "SGD",
-};
-
-function currencyForLetterSymbol(prefix: string, symbol: string): string {
-  if (symbol !== "$") {
-    return SYMBOL_CURRENCIES[symbol] ?? symbol;
-  }
-  const upper = prefix.toUpperCase();
-  return LETTER_SYMBOL_CURRENCIES[upper] ?? upper;
-}
-
-interface MoneyToken {
-  value: number;
-  currency: string;
-}
-
-function currencyForWord(word: string): string {
-  return WORD_CURRENCIES[word.toLowerCase()] ?? word.toUpperCase();
-}
-
-function moneyTokens(prose: string): MoneyToken[] {
-  const tokens: MoneyToken[] = [];
-  for (const match of prose.matchAll(moneyRegex())) {
-    const groups = match.groups ?? {};
-    let tokenCurrency: string | undefined;
-    let raw: string | undefined;
-    if (groups.symbolWithPrefix !== undefined) {
-      tokenCurrency = currencyForLetterSymbol(groups.letterPrefix ?? "", groups.symbolWithPrefix);
-      raw = groups.symbolWithPrefixAmount;
-    } else if (groups.symbolPrefix !== undefined) {
-      tokenCurrency = SYMBOL_CURRENCIES[groups.symbolPrefix];
-      raw = groups.symbolPrefixAmount;
-    } else if (groups.codePrefix !== undefined) {
-      tokenCurrency = currencyCode(groups.codePrefix);
-      raw = groups.codePrefixAmount;
-    } else if (groups.wordPrefix !== undefined) {
-      tokenCurrency = currencyForWord(groups.wordPrefix);
-      raw = groups.wordPrefixAmount;
-    } else if (groups.wordSuffix !== undefined) {
-      tokenCurrency = currencyForWord(groups.wordSuffix);
-      raw = groups.wordSuffixAmount;
-    } else if (groups.codeSuffix !== undefined) {
-      tokenCurrency = currencyCode(groups.codeSuffix);
-      raw = groups.codeSuffixAmount;
-    } else if (groups.symbolSuffix !== undefined) {
-      tokenCurrency = SYMBOL_CURRENCIES[groups.symbolSuffix];
-      raw = groups.symbolSuffixAmount;
-    }
-    if (tokenCurrency !== undefined && raw !== undefined) {
-      const value = Number.parseFloat(raw.replace(/,/g, ""));
-      if (Number.isFinite(value)) {
-        tokens.push({ value, currency: tokenCurrency });
-      }
-    }
-  }
-  return tokens;
-}
-
-// Spelled-out amounts ("six hundred dollars", "ten hours") are amounts too:
-// a live model could invent either wording, so number-word sequences
-// followed by a currency or hour unit face the same scan as digits.
-const SMALL_NUMBER_WORDS: Record<string, number> = {
-  zero: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-  eleven: 11,
-  twelve: 12,
-  thirteen: 13,
-  fourteen: 14,
-  fifteen: 15,
-  sixteen: 16,
-  seventeen: 17,
-  eighteen: 18,
-  nineteen: 19,
-  twenty: 20,
-  thirty: 30,
-  forty: 40,
-  fifty: 50,
-  sixty: 60,
-  seventy: 70,
-  eighty: 80,
-  ninety: 90,
-};
-const SCALE_NUMBER_WORDS: Record<string, number> = {
-  hundred: 100,
-  thousand: 1000,
-  million: 1000000,
-  billion: 1000000000,
-};
-const HOUR_WORDS = new Set(["h", "hr", "hrs", "hour", "hours"]);
-
-function isNumberWord(word: string | undefined): boolean {
+export function modelProseHasForbiddenNumber(prose: string): boolean {
   return (
-    word !== undefined &&
-    (word in SMALL_NUMBER_WORDS || word in SCALE_NUMBER_WORDS || word === "a" || word === "an")
+    DIGIT_RE.test(prose) ||
+    CURRENCY_SYMBOL_RE.test(prose) ||
+    NUMBER_WORD_RE.test(prose) ||
+    ISO_CODE_RE.test(prose)
   );
 }
 
-function spelledValue(words: string[]): number | undefined {
-  let total = 0;
-  let current = 0;
-  let decimal = 0;
-  let decimalDivisor = 1;
-  let inDecimal = false;
-  let seen = false;
-  for (const word of words) {
-    if (word === "and") {
-      continue;
-    }
-    if (word === "point") {
-      inDecimal = true;
-      continue;
-    }
-    seen = true;
-    if (inDecimal) {
-      const digit = SMALL_NUMBER_WORDS[word];
-      if (digit === undefined || digit > 9) {
-        return undefined;
-      }
-      decimalDivisor /= 10;
-      decimal += digit * decimalDivisor;
-      continue;
-    }
-    if (word === "a" || word === "an") {
-      current += 1;
-      continue;
-    }
-    if (word === "hundred") {
-      current = (current === 0 ? 1 : current) * 100;
-      continue;
-    }
-    const scale = SCALE_NUMBER_WORDS[word];
-    if (scale !== undefined) {
-      total += (current === 0 ? 1 : current) * scale;
-      current = 0;
-      continue;
-    }
-    const small = SMALL_NUMBER_WORDS[word];
-    if (small === undefined) {
-      return undefined;
-    }
-    current += small;
-  }
-  return seen ? total + current + decimal : undefined;
-}
-
-function spelledAmountTokens(prose: string): { money: MoneyToken[]; hours: number[] } {
-  const money: MoneyToken[] = [];
-  const hours: number[] = [];
-  const words =
-    prose
-      .toLowerCase()
-      .replace(/-/g, " ")
-      .match(/[a-z]+/g) ?? [];
-  let i = 0;
-  while (i < words.length) {
-    const word = words[i] ?? "";
-    const next = words[i + 1];
-    const startsNumber =
-      word in SMALL_NUMBER_WORDS ||
-      word in SCALE_NUMBER_WORDS ||
-      ((word === "a" || word === "an") &&
-        next !== undefined &&
-        (next in SCALE_NUMBER_WORDS || next in WORD_CURRENCIES || HOUR_WORDS.has(next)));
-    if (!startsNumber) {
-      i += 1;
-      continue;
-    }
-    let j = i + 1;
-    while (j < words.length) {
-      const candidate = words[j] ?? "";
-      if (candidate === "point" && isNumberWord(words[j + 1])) {
-        j += 1;
-        continue;
-      }
-      if (candidate === "and" && isNumberWord(words[j + 1])) {
-        j += 1;
-        continue;
-      }
-      if (candidate in SMALL_NUMBER_WORDS || candidate in SCALE_NUMBER_WORDS) {
-        j += 1;
-        continue;
-      }
-      break;
-    }
-    const value = spelledValue(words.slice(i, j));
-    if (value !== undefined) {
-      let unitIndex = j;
-      if (
-        words[unitIndex] === "swiss" &&
-        words[unitIndex + 1] !== undefined &&
-        words[unitIndex + 1] in WORD_CURRENCIES
-      ) {
-        unitIndex += 1;
-      }
-      const unit = words[unitIndex];
-      if (unit !== undefined && unit in WORD_CURRENCIES) {
-        money.push({ value, currency: currencyForWord(unit) });
-      } else if (unit !== undefined && HOUR_WORDS.has(unit)) {
-        hours.push(value);
-      }
-    }
-    i = j;
-  }
-  return { money, hours };
-}
-
-function tokenValues(re: RegExp, prose: string): number[] {
-  const values: number[] = [];
-  for (const match of prose.matchAll(re)) {
-    const raw = match.slice(1).find((group) => group !== undefined);
-    if (raw !== undefined) {
-      const value = Number.parseFloat(raw.replace(/,/g, ""));
-      if (Number.isFinite(value)) {
-        values.push(value);
-      }
-    }
-  }
-  return values;
-}
-
-function closeTo(a: number, b: number): boolean {
-  return Math.abs(a - b) < 0.005;
-}
-
-// True when the prose carries any amount that differs from the computed
-// estimate, in value or in currency, or any amount at all where the draft
-// type carries none (answer, clarifying question, and money in a goodwill
-// note). A matching amount in the charter currency is not a mismatch;
-// code injection still appends the canonical line unless that exact line
-// is already present, so price, hours and basis always come from code.
+// Back-compat wrapper: under the closed rule the estimate, draft type and
+// charter currency no longer matter — any forbidden number rejects, and
+// the plain template (with the same code-injected lines) replaces the
+// draft. A rejection is a normal outcome: no error, decision untouched.
 export function amountMismatches(
   prose: string,
-  ask: Ask,
-  draftType: DraftType,
-  currency = "USD",
+  _ask?: Ask,
+  _draftType?: DraftType,
+  _currency?: string,
 ): boolean {
-  const spelled = spelledAmountTokens(prose);
-  const money = [...moneyTokens(prose), ...spelled.money];
-  const hours = [...tokenValues(HOURS_RE, prose), ...spelled.hours];
-  if (money.length === 0 && hours.length === 0) {
-    return false;
-  }
-  if (NO_AMOUNT_TYPES.has(draftType)) {
-    return true;
-  }
-  if (draftType === "goodwill_note") {
-    if (money.length > 0) {
-      return true;
-    }
-    if (!ask.estimate) {
-      return hours.length > 0;
-    }
-    return hours.some((value) => !closeTo(value, ask.estimate?.hours ?? Number.NaN));
-  }
-  if (!ask.estimate) {
-    return true;
-  }
-  const expectedCurrency = normaliseCurrency(currency);
-  if (
-    money.some(
-      (token) =>
-        token.currency !== expectedCurrency ||
-        !closeTo(token.value, ask.estimate?.price ?? Number.NaN),
-    )
-  ) {
-    return true;
-  }
-  return hours.some((value) => !closeTo(value, ask.estimate?.hours ?? Number.NaN));
+  return modelProseHasForbiddenNumber(prose);
 }
 
 function renderModelText(output: DraftOutput): string {
@@ -596,8 +261,8 @@ function renderModelText(output: DraftOutput): string {
 }
 
 // A canonical line is suppressed only when that exact line is already
-// present. Matching amounts in prose ("$600 for 10h") must never suppress
-// the code-injected Estimate line, or its basis never reaches the draft.
+// present. Prose carrying a number is rejected before rendering, so this
+// only guards against duplicating an injected line verbatim.
 function shouldAppendLine(line: string, renderedText: string): boolean {
   return !normaliseText(renderedText).includes(normaliseText(line));
 }

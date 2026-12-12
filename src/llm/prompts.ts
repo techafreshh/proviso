@@ -156,8 +156,10 @@ export function buildDraftMessages(input: DraftInput): ChatMessage[] {
       role: "system",
       content:
         "You draft a message in the owner's voice. Return only JSON matching the supplied schema (subject, body, bullets). " +
-        "Write words only: never include any amount, price, hour count or currency figure in the draft; " +
-        "amounts are computed and injected by code afterwards. " +
+        "Write words only: never include any amount, price, hour count or currency figure in the draft, " +
+        "and never include any numbers at all — no digits, no number words, no currency symbols or codes, " +
+        "and no counts or quantities of any kind; refer to the work without quantifying it. " +
+        "Amounts are computed and injected by code afterwards; code injects every quantity. " +
         `${DATA_INSTRUCTION} ` +
         `Draft type: ${input.draftType}. ${DRAFT_TYPE_GUIDANCE[input.draftType]} ` +
         `Owner style notes: ${stripDelimiters(input.styleNotes)}.${voicePart}`,

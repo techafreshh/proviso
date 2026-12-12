@@ -17,6 +17,8 @@ import {
   draftNudge,
   formatHours,
   formatMoney,
+  modelProseHasForbiddenNumber,
+  NUMBER_WORDS,
   plainEstimateText,
   renderDraft,
 } from "../src/service/draft.ts";
@@ -179,62 +181,71 @@ describe("amount formatting and scanning", () => {
     expect(formatHours(0.5)).toBe("0.5h");
   });
 
-  it("accepts matching amounts and bare referential numbers, rejects differing ones", () => {
+  it("rejects every amount phrasing under the closed no-numbers rule", () => {
     const ask = blogAsk();
-    expect(amountMismatches("That will be $600 for 10h of work.", ask, "change_order")).toBe(false);
+    const phrasings = [
+      "$600",
+      "600",
+      "US$600",
+      "600 USD",
+      "€600",
+      "600,00 €",
+      "₦600",
+      "six hundred dollars",
+      "half a grand",
+      "a couple hundred",
+      "６００",
+      "The total was 450 dollars for the work.",
+      "It was 450 USD total.",
+      "The price was 450€.",
+      "four hundred fifty USD",
+      "six hundred USD",
+      "12-hour effort",
+      "effort is 12h30m",
+      "add 3 posts",
+      "That was 450 for the team.",
+      "$600k total.",
+    ];
+    for (const prose of phrasings) {
+      expect(modelProseHasForbiddenNumber(prose), prose).toBe(true);
+      expect(amountMismatches(prose, ask, "change_order", "USD"), prose).toBe(true);
+    }
+  });
+
+  it("rejects each forbidden token class in isolation", () => {
+    expect(modelProseHasForbiddenNumber("add 3 posts")).toBe(true); // digit only
+    expect(modelProseHasForbiddenNumber("It is priced in € exactly.")).toBe(true); // symbol only
+    expect(modelProseHasForbiddenNumber("the USD total")).toBe(true); // ISO code only
+    for (const word of NUMBER_WORDS) {
+      expect(modelProseHasForbiddenNumber(`say ${word} aloud now`), word).toBe(true);
+    }
+  });
+
+  it("pins case sensitivity and whole-word boundaries", () => {
+    expect(modelProseHasForbiddenNumber("Six hundred dollars")).toBe(true);
+    expect(modelProseHasForbiddenNumber("HALF now")).toBe(true);
+    expect(modelProseHasForbiddenNumber("someone halfway tone")).toBe(false);
+    expect(modelProseHasForbiddenNumber("the CEO replied")).toBe(false);
+    // ISO codes match in uppercase only; lowercase usd alone is accepted.
+    expect(modelProseHasForbiddenNumber("the usd total stands")).toBe(false);
+  });
+
+  it("accepts clean prose with no numbers at all", () => {
+    expect(modelProseHasForbiddenNumber("Happy to help, on the house.")).toBe(false);
+    expect(modelProseHasForbiddenNumber("Thanks for asking, details follow.")).toBe(false);
+    // Amounts phrased with none of the forbidden tokens are out of scope.
+    expect(modelProseHasForbiddenNumber("the usual fee applies")).toBe(false);
+  });
+
+  it("rejects even amounts that match the estimate — counts are not an exception", () => {
+    const ask = blogAsk();
+    expect(amountMismatches("That will be $600 for 10h of work.", ask, "change_order")).toBe(true);
     expect(amountMismatches("We can add 3 posts and talk it through.", ask, "change_order")).toBe(
-      false,
-    );
-    expect(amountMismatches("That will be $450.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("About 12h of work.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("600 dollars, give or take.", ask, "change_order")).toBe(false);
-    expect(amountMismatches("USD 600 in total.", ask, "change_order")).toBe(false);
-    expect(amountMismatches("450 bucks.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("600 bucks.", ask, "change_order")).toBe(false);
-  });
-
-  it("rejects amounts in the wrong currency even when the number matches", () => {
-    const ask = blogAsk();
-    expect(amountMismatches("That will be €600 for 10h.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That would be 450 euros.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be £450.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be £600.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("EUR 600 in total.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be 600€.", ask, "change_order")).toBe(true);
-    // The same value in the charter currency passes.
-    expect(amountMismatches("That will be €600 for 10h.", ask, "change_order", "EUR")).toBe(false);
-    expect(amountMismatches("That will be 600 euros.", ask, "change_order", "EUR")).toBe(false);
-    expect(amountMismatches("That will be $600 for 10h.", ask, "change_order", "EUR")).toBe(true);
-  });
-
-  it("rejects amounts in unlisted currencies and currency words", () => {
-    const ask = blogAsk();
-    expect(amountMismatches("That will be CHF 450 for the work.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be CAD 450 for the work.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be 450 Swiss francs.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be CA$600 for the work.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be CHF 30.", footerAsk(), "goodwill_note")).toBe(true);
-    // The same values in the charter currency pass.
-    expect(amountMismatches("That will be CHF 600.", ask, "change_order", "CHF")).toBe(false);
-    expect(amountMismatches("That will be 600 Swiss francs.", ask, "change_order", "CHF")).toBe(
-      false,
-    );
-    expect(amountMismatches("That will be CA$600.", ask, "change_order", "CAD")).toBe(false);
-    // Ordinary lowercase words before a number are not currency codes.
-    expect(amountMismatches("Add 3 posts for the team.", ask, "change_order")).toBe(false);
-  });
-
-  it("rejects spelled-out amounts that differ from the estimate", () => {
-    const ask = blogAsk();
-    expect(amountMismatches("That will be six hundred dollars.", ask, "change_order")).toBe(false);
-    expect(amountMismatches("That will be four hundred fifty dollars.", ask, "change_order")).toBe(
       true,
     );
-    expect(amountMismatches("About ten hours of work.", ask, "change_order")).toBe(false);
-    expect(amountMismatches("About twelve hours of work.", ask, "change_order")).toBe(true);
-    expect(amountMismatches("That will be six hundred dollars.", ask, "change_order", "EUR")).toBe(
-      true,
-    );
+    expect(amountMismatches("600 dollars, give or take.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("About ten hours of work.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("Yes, that takes 0.5h.", footerAsk(), "goodwill_note")).toBe(true);
     expect(amountMismatches("Happy to help, on the house.", footerAsk(), "goodwill_note")).toBe(
       false,
     );
@@ -250,15 +261,10 @@ describe("amount formatting and scanning", () => {
     }
   });
 
-  it("rejects any money in a goodwill note and any amount in an answer", () => {
+  it("rejects numbers in goodwill notes, answers and clarifying questions alike", () => {
     expect(amountMismatches("That would be $30.", footerAsk(), "goodwill_note")).toBe(true);
     expect(amountMismatches("That would be 30 euros.", footerAsk(), "goodwill_note")).toBe(true);
-    expect(amountMismatches("Happy to help, on the house.", footerAsk(), "goodwill_note")).toBe(
-      false,
-    );
-    expect(amountMismatches("Yes, that takes 0.5h.", footerAsk(), "goodwill_note")).toBe(false);
     expect(amountMismatches("Yes, it costs $10.", questionAsk(), "answer")).toBe(true);
-    expect(amountMismatches("Yes, about 2h.", questionAsk(), "answer")).toBe(true);
     expect(amountMismatches("Could we agree $5?", blogAsk(), "clarifying_question")).toBe(true);
   });
 });
@@ -302,29 +308,48 @@ describe("draftForAsk on the fake model", () => {
     expect(draft.text).not.toContain("$");
   });
 
-  it("still injects the canonical estimate line when matching prose carries the amounts", async () => {
+  it("rejects matching-amount prose and shows the plain estimate instead", async () => {
     const model = new DraftStubModel(() => ({
       subject: null,
       body: "That will be $600 for 10h of work built around the posts.",
       bullets: [],
     }));
     const draft = await draftForAsk(blogAsk(), NORTHSIDE_SEED, model, "change_order");
-    expect(draft.rejected).toBeUndefined();
-    // Matching prose never suppresses the code-injected line: price, hours
-    // and basis must all reach the draft from code.
+    expect(draft.rejected).toBe(true);
+    expect(draft.text).toBe(plainEstimateText(blogAsk(), NORTHSIDE_SEED, "change_order"));
     expect(draft.text).toContain("Estimate: $600 (10h, basis: rate_card).");
     expect(draft.text).toContain("blog content and ongoing posts are not included");
+    expect(draft.text).not.toContain("That will be");
   });
 
-  it("still injects the goodwill hours line when matching prose mentions the hours", async () => {
+  it("rejects goodwill prose mentioning hours and shows the plain note instead", async () => {
     const model = new DraftStubModel(() => ({
       subject: null,
       body: "Happy to help — on the house, about 0.5h of work.",
       bullets: [],
     }));
     const draft = await draftForAsk(footerAsk(), NORTHSIDE_SEED, model, "goodwill_note");
-    expect(draft.rejected).toBeUndefined();
+    expect(draft.rejected).toBe(true);
+    expect(draft.text).toBe(plainEstimateText(footerAsk(), NORTHSIDE_SEED, "goodwill_note"));
     expect(draft.text).toContain("On the house — no charge. Hours debited: 0.5h.");
+    expect(draft.text.toLowerCase()).toContain("on the house");
+    expect(draft.text).not.toContain("about");
+  });
+
+  it("rejects suffix-form amounts end to end, not just symbol-prefixed ones", async () => {
+    for (const body of [
+      "The total was 450 dollars for the work.",
+      "It was 450 USD total.",
+      "The price was 450€.",
+      "four hundred fifty USD",
+      "That was 450 for the team.",
+    ]) {
+      const model = new DraftStubModel(() => ({ subject: null, body, bullets: [] }));
+      const draft = await draftForAsk(blogAsk(), NORTHSIDE_SEED, model, "change_order");
+      expect(draft.rejected, body).toBe(true);
+      expect(draft.text, body).toBe(plainEstimateText(blogAsk(), NORTHSIDE_SEED, "change_order"));
+      expect(draft.text, body).not.toContain("450");
+    }
   });
 
   it("rejects mismatched prose in favour of the plain estimate", async () => {

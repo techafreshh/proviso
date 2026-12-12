@@ -213,6 +213,7 @@ describe("draft messages", () => {
     });
     const all = messages.map((m) => m.content).join("\n");
     expect(all).toMatch(/never include any amount|amounts are computed/i);
+    expect(all).toMatch(/no numbers|never include any number/i);
     expect(all).not.toMatch(/\$\d/);
     expect(all).toContain("add a blog");
   });
