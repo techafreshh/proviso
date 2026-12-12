@@ -56,7 +56,13 @@ export interface UnderstandResult {
   asks: Ask[];
 }
 
-const OPEN_CHANGE_ORDER_STATUSES = new Set<AskStatus>(["quoted", "approved", "edited", "sent"]);
+const OPEN_CHANGE_ORDER_STATUSES = new Set<AskStatus>([
+  "quoted",
+  "approved",
+  "edited",
+  "sent",
+  "negotiating",
+]);
 
 export function buildCharterDigest(charter: Charter): string {
   const lines = [
@@ -146,12 +152,15 @@ export function collectReplyVotes(rawSamples: unknown[]): ReplyVote[] {
   return votes;
 }
 
-// Resolution chain for a model-supplied change-order id: an exact ask id,
-// then the n-th open ask for `CO-<n>`, then the most recent open ask.
+// Resolution chain for a model-supplied change-order id: an exact open ask
+// id, then the n-th open ask for `CO-<n>`, then the most recent open ask.
+// A `negotiating` ask is still open — `buildState` assigns it a CO id, so a
+// further reply must be able to reach it. An exact id naming a closed ask
+// resolves to nothing rather than flipping a terminal ask or misrouting.
 export function resolveReplyTarget(changeOrderId: string, asks: Ask[]): Ask | null {
   const exact = asks.find((ask) => ask.id === changeOrderId);
   if (exact) {
-    return exact;
+    return OPEN_CHANGE_ORDER_STATUSES.has(exact.status) ? exact : null;
   }
   const open = asks.filter((ask) => OPEN_CHANGE_ORDER_STATUSES.has(ask.status));
   const ordinalMatch = /^CO-(\d+)$/i.exec(changeOrderId.trim());
@@ -354,8 +363,10 @@ export async function understandClientMessage(
   }
 
   // 11. Replies to open change orders, applied only on at least two valid
-  // samples and resolved against the pre-message snapshot.
-  if (tally.validCount >= 2) {
+  // samples and resolved against the pre-message snapshot. A suspected
+  // manipulation never moves a change order: scrutiny is not lowered, and
+  // any asks in the message were already flagged above.
+  if (tally.validCount >= 2 && !tally.manipulation.suspected) {
     for (const vote of collectReplyVotes(rawSamples)) {
       const target = resolveReplyTarget(vote.changeOrderId, priorAsks);
       if (!target) {

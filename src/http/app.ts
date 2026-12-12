@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { MiddlewareHandler } from "hono/types";
-import { CONFIG, type Config, MAX_MESSAGES_PER_SESSION } from "../core/config.ts";
+import { CONFIG, type Config } from "../core/config.ts";
 import type { Ask, Charter } from "../core/schemas.ts";
 import type { ModelClient } from "../llm/client.ts";
 import { FakeModelClient } from "../llm/fake.ts";
@@ -74,7 +74,7 @@ function isSecureRequest(c: Context): boolean {
   }
 }
 
-async function buildState(store: Store, session: SessionRecord, seed: Charter) {
+async function buildState(store: Store, session: SessionRecord, seed: Charter, config: Config) {
   const charter = (await store.getCharter(session.id)) ?? seed;
   const messages = await store.listMessages(session.id);
   const asks = await store.listAsks(session.id);
@@ -118,7 +118,7 @@ async function buildState(store: Store, session: SessionRecord, seed: Charter) {
     session: {
       id: session.id,
       simNow: session.simNow,
-      messagesLeft: Math.max(0, MAX_MESSAGES_PER_SESSION - messages.length),
+      messagesLeft: Math.max(0, config.maxMessagesPerSession - messages.length),
     },
     charter,
     thread: { messages },
@@ -131,10 +131,10 @@ async function buildState(store: Store, session: SessionRecord, seed: Charter) {
       goodwillHoursPerMonth: charter.goodwill.hoursPerMonth,
     },
     config: {
-      k: CONFIG.k,
-      lowConfidence: CONFIG.lowConfidence,
-      highConfidence: CONFIG.highConfidence,
-      followupAfterHours: CONFIG.followupAfterHours,
+      k: config.k,
+      lowConfidence: config.lowConfidence,
+      highConfidence: config.highConfidence,
+      followupAfterHours: config.followupAfterHours,
     },
   };
 }
@@ -193,7 +193,7 @@ export function createApp(deps: CreateAppDeps = {}) {
       session = await store.createSession({ id, seed, createdAt: nowIso, simNow: nowIso });
     }
 
-    const state = await buildState(store, session, seed);
+    const state = await buildState(store, session, seed, config);
     c.header("Set-Cookie", buildSessionCookie(session.id, isSecureRequest(c)));
     return c.json(state);
   });
@@ -205,7 +205,7 @@ export function createApp(deps: CreateAppDeps = {}) {
     if (!existing || !isFreshSession(existing.createdAt, nowDate)) {
       return apiError(c, 404, "session_not_found", "No session was found for this visit.");
     }
-    const state = await buildState(store, existing, seed);
+    const state = await buildState(store, existing, seed, config);
     c.header("Set-Cookie", buildSessionCookie(existing.id, isSecureRequest(c)));
     return c.json(state);
   });
@@ -234,7 +234,7 @@ export function createApp(deps: CreateAppDeps = {}) {
         { store, model, config, now, newId, seed },
         { session, text },
       );
-      const state = await buildState(store, result.session, seed);
+      const state = await buildState(store, result.session, seed, config);
       c.header("Set-Cookie", buildSessionCookie(result.session.id, isSecureRequest(c)));
       return c.json(state);
     } catch (err) {

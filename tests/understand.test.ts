@@ -10,6 +10,7 @@ import type {
   UnderstandMessageInput,
 } from "../src/llm/client.ts";
 import { FakeModelClient } from "../src/llm/fake.ts";
+import { resolveReplyTarget } from "../src/service/understand.ts";
 import { MemoryStore } from "../src/store/memory.ts";
 
 const T0 = Date.parse("2026-01-13T09:12:00Z");
@@ -45,6 +46,12 @@ interface StateBody {
     goodwillHoursGiven: number;
     goodwillHoursPerMonth: number;
   };
+  config: {
+    k: number;
+    lowConfidence: number;
+    highConfidence: number;
+    followupAfterHours: number;
+  };
 }
 
 class CountingModel implements ModelClient {
@@ -70,9 +77,9 @@ class CountingModel implements ModelClient {
 }
 
 class StubModel implements ModelClient {
-  private readonly behave: (sample: number) => unknown;
+  private readonly behave: (sample: number, input: UnderstandMessageInput) => unknown;
 
-  constructor(behave: (sample: number) => unknown) {
+  constructor(behave: (sample: number, input: UnderstandMessageInput) => unknown) {
     this.behave = behave;
   }
 
@@ -81,7 +88,7 @@ class StubModel implements ModelClient {
   }
 
   async understandMessage(input: UnderstandMessageInput): Promise<unknown> {
-    return this.behave(input.sample ?? 0);
+    return this.behave(input.sample ?? 0, input);
   }
 
   async draft(): Promise<unknown> {
@@ -241,6 +248,109 @@ describe("POST /api/session/messages", () => {
     expect(state.asks[0]?.clientReply?.intent).toBe("declined");
     expect(state.ledger.quotedNotAgreed).toBe(600);
     expect(state.ledger.agreed).toBe(0);
+  });
+
+  it("accepts a change order that is already negotiating", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    await postText(app, cookie, BLOG_MESSAGE);
+    const negotiating = await postText(app, cookie, "That's more than I expected.");
+    expect(negotiating.asks[0]?.status).toBe("negotiating");
+
+    const state = await postText(app, cookie, "Yes, that works. Please go ahead.");
+    expect(state.asks[0]?.status).toBe("accepted");
+    expect(state.asks[0]?.clientReply?.intent).toBe("accepted");
+    expect(state.asks[0]?.clientReply?.messageId).toBe(state.thread.messages[2]?.id);
+    expect(state.negotiations).toEqual([]);
+    expect(state.ledger.agreed).toBe(600);
+    expect(state.ledger.quotedNotAgreed).toBe(0);
+  });
+
+  it("re-negotiates a change order that is already negotiating", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    await postText(app, cookie, BLOG_MESSAGE);
+    const first = await postText(app, cookie, "That's more than I expected.");
+    expect(first.asks[0]?.status).toBe("negotiating");
+
+    const state = await postText(app, cookie, "That's more than I expected.");
+    expect(state.asks).toHaveLength(1);
+    expect(state.asks[0]?.status).toBe("negotiating");
+    expect(state.asks[0]?.clientReply?.intent).toBe("negotiating");
+    expect(state.asks[0]?.clientReply?.counter?.price).toBe("lower");
+    // The second counter replaces the first: its message is the latest one.
+    expect(state.asks[0]?.clientReply?.messageId).toBe(state.thread.messages[2]?.id);
+    expect(state.negotiations).toHaveLength(1);
+    expect(state.negotiations[0]?.changeOrderId).toBe("CO-1");
+    expect(state.negotiations[0]?.messageId).toBe(state.thread.messages[2]?.id);
+    expect(state.thread.messages).toHaveLength(3);
+  });
+
+  it("routes replies to a negotiating CO-1 even when a second quoted CO exists", async () => {
+    const { app } = makeApp();
+    const { cookie } = await postSession(app);
+    await postText(app, cookie, BLOG_MESSAGE);
+    const two = await postText(app, cookie, BLOG_MESSAGE);
+    expect(two.asks.map((ask) => ask.status)).toEqual(["quoted", "quoted"]);
+    const firstId = two.asks[0]?.id;
+    const secondId = two.asks[1]?.id;
+
+    const negotiating = await postText(app, cookie, "That's more than I expected.");
+    expect(negotiating.asks.find((ask) => ask.id === firstId)?.status).toBe("negotiating");
+    expect(negotiating.asks.find((ask) => ask.id === secondId)?.status).toBe("quoted");
+
+    const accepted = await postText(app, cookie, "Yes, that works. Please go ahead.");
+    expect(accepted.asks.find((ask) => ask.id === firstId)?.status).toBe("accepted");
+    expect(accepted.asks.find((ask) => ask.id === secondId)?.status).toBe("quoted");
+    expect(accepted.ledger.agreed).toBe(600);
+  });
+
+  it("does not let a suspected manipulation move an open change order", async () => {
+    const manipAccepted = {
+      asks: [],
+      replies: [{ change_order_id: "CO-1", intent: "accepted", counter: null }],
+      manipulation: { suspected: true, reason: "pressure", targets: [] },
+    };
+    const model = new StubModel((_sample, input) =>
+      input.message.includes("more than I expected") ? manipAccepted : BLOG_SAMPLE,
+    );
+    const { app } = makeApp({ model });
+    const { cookie } = await postSession(app);
+    await postText(app, cookie, BLOG_MESSAGE);
+
+    const state = await postText(app, cookie, "That's more than I expected.");
+    expect(state.asks[0]?.status).toBe("quoted");
+    expect(state.asks[0]?.clientReply ?? null).toBeNull();
+    expect(state.ledger.agreed).toBe(0);
+  });
+
+  it("reports messagesLeft and the echoed config from the injected config", async () => {
+    const config = {
+      ...CONFIG,
+      maxMessagesPerSession: 2,
+      lowConfidence: 0.42,
+    } as unknown as Config;
+    const { app } = makeApp({ config });
+    const { cookie, body } = await postSession(app);
+    expect(body.session.messagesLeft).toBe(2);
+    expect(body.config.lowConfidence).toBe(0.42);
+
+    const state = await postText(app, cookie, BLOG_MESSAGE);
+    expect(state.session.messagesLeft).toBe(1);
+    expect(state.config.lowConfidence).toBe(0.42);
+    expect(state.config.k).toBe(config.k);
+  });
+
+  it("resolves exact reply ids only to open asks, negotiating included", () => {
+    const asks = [
+      { id: "ask-negotiating", status: "negotiating" },
+      { id: "ask-given", status: "given" },
+      { id: "ask-quoted", status: "quoted" },
+    ] as unknown as Ask[];
+    expect(resolveReplyTarget("ask-negotiating", asks)?.id).toBe("ask-negotiating");
+    expect(resolveReplyTarget("ask-given", asks)).toBeNull();
+    expect(resolveReplyTarget("CO-1", asks)?.id).toBe("ask-negotiating");
+    expect(resolveReplyTarget("CO-2", asks)?.id).toBe("ask-quoted");
   });
 
   it("flags every manipulation fixture P0 with no auto-reply and no goodwill debit", async () => {

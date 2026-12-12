@@ -288,12 +288,14 @@ export class D1Store implements Store {
   }
 
   async addModelCalls(day: string, n: number): Promise<number> {
-    const row = await this.stmt(
+    // run() first so the upsert is guaranteed to execute (D1 write results
+    // are empty), then read the total back with a plain SELECT.
+    await this.stmt(
       "INSERT INTO model_calls (day, calls) VALUES (?, ?) " +
-        "ON CONFLICT(day) DO UPDATE SET calls = calls + excluded.calls RETURNING calls",
+        "ON CONFLICT(day) DO UPDATE SET calls = calls + excluded.calls",
       [day, n],
-    ).first<{ calls: number }>();
-    return row ? Number(row.calls) : this.getModelCalls(day);
+    ).run();
+    return this.getModelCalls(day);
   }
 
   async getModelCache(key: string): Promise<unknown | null> {
