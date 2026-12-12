@@ -172,6 +172,9 @@ describe("amount formatting and scanning", () => {
     expect(formatMoney(600, "USD")).toBe("$600");
     expect(formatMoney(240.5, "USD")).toBe("$240.5");
     expect(formatMoney(600, "EUR")).toBe("EUR 600");
+    expect(formatMoney(600, "$")).toBe("$600");
+    expect(formatMoney(600, "€")).toBe("€600");
+    expect(formatMoney(600, "eur")).toBe("EUR 600");
     expect(formatHours(10)).toBe("10h");
     expect(formatHours(0.5)).toBe("0.5h");
   });
@@ -202,6 +205,49 @@ describe("amount formatting and scanning", () => {
     expect(amountMismatches("That will be €600 for 10h.", ask, "change_order", "EUR")).toBe(false);
     expect(amountMismatches("That will be 600 euros.", ask, "change_order", "EUR")).toBe(false);
     expect(amountMismatches("That will be $600 for 10h.", ask, "change_order", "EUR")).toBe(true);
+  });
+
+  it("rejects amounts in unlisted currencies and currency words", () => {
+    const ask = blogAsk();
+    expect(amountMismatches("That will be CHF 450 for the work.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be CAD 450 for the work.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be 450 Swiss francs.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be CA$600 for the work.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be CHF 30.", footerAsk(), "goodwill_note")).toBe(true);
+    // The same values in the charter currency pass.
+    expect(amountMismatches("That will be CHF 600.", ask, "change_order", "CHF")).toBe(false);
+    expect(amountMismatches("That will be 600 Swiss francs.", ask, "change_order", "CHF")).toBe(
+      false,
+    );
+    expect(amountMismatches("That will be CA$600.", ask, "change_order", "CAD")).toBe(false);
+    // Ordinary lowercase words before a number are not currency codes.
+    expect(amountMismatches("Add 3 posts for the team.", ask, "change_order")).toBe(false);
+  });
+
+  it("rejects spelled-out amounts that differ from the estimate", () => {
+    const ask = blogAsk();
+    expect(amountMismatches("That will be six hundred dollars.", ask, "change_order")).toBe(false);
+    expect(amountMismatches("That will be four hundred fifty dollars.", ask, "change_order")).toBe(
+      true,
+    );
+    expect(amountMismatches("About ten hours of work.", ask, "change_order")).toBe(false);
+    expect(amountMismatches("About twelve hours of work.", ask, "change_order")).toBe(true);
+    expect(amountMismatches("That will be six hundred dollars.", ask, "change_order", "EUR")).toBe(
+      true,
+    );
+    expect(amountMismatches("Happy to help, on the house.", footerAsk(), "goodwill_note")).toBe(
+      false,
+    );
+  });
+
+  it("keeps client prices out of the plain-estimate fallback", () => {
+    const ask = blogAsk({ text: "add a blog for $450" });
+    for (const draftType of ["change_order", "client_note"] as DraftType[]) {
+      const text = plainEstimateText(ask, NORTHSIDE_SEED, draftType);
+      expect(text).not.toContain("$450");
+      expect(text).not.toContain("for $450");
+      expect(text).toContain("$600");
+    }
   });
 
   it("rejects any money in a goodwill note and any amount in an answer", () => {
@@ -256,7 +302,7 @@ describe("draftForAsk on the fake model", () => {
     expect(draft.text).not.toContain("$");
   });
 
-  it("does not duplicate the estimate line when matching prose already carries it", async () => {
+  it("still injects the canonical estimate line when matching prose carries the amounts", async () => {
     const model = new DraftStubModel(() => ({
       subject: null,
       body: "That will be $600 for 10h of work built around the posts.",
@@ -264,8 +310,21 @@ describe("draftForAsk on the fake model", () => {
     }));
     const draft = await draftForAsk(blogAsk(), NORTHSIDE_SEED, model, "change_order");
     expect(draft.rejected).toBeUndefined();
-    expect(draft.text.match(/\$600/g)).toHaveLength(1);
+    // Matching prose never suppresses the code-injected line: price, hours
+    // and basis must all reach the draft from code.
+    expect(draft.text).toContain("Estimate: $600 (10h, basis: rate_card).");
     expect(draft.text).toContain("blog content and ongoing posts are not included");
+  });
+
+  it("still injects the goodwill hours line when matching prose mentions the hours", async () => {
+    const model = new DraftStubModel(() => ({
+      subject: null,
+      body: "Happy to help — on the house, about 0.5h of work.",
+      bullets: [],
+    }));
+    const draft = await draftForAsk(footerAsk(), NORTHSIDE_SEED, model, "goodwill_note");
+    expect(draft.rejected).toBeUndefined();
+    expect(draft.text).toContain("On the house — no charge. Hours debited: 0.5h.");
   });
 
   it("rejects mismatched prose in favour of the plain estimate", async () => {
@@ -292,6 +351,29 @@ describe("draftForAsk on the fake model", () => {
       expect(draft.text).not.toContain("450 euros");
       expect(draft.text).toBe(plainEstimateText(blogAsk(), NORTHSIDE_SEED, "change_order"));
     }
+  });
+
+  it("rejects unlisted-currency and spelled-out prose in favour of the plain estimate", async () => {
+    for (const body of [
+      "That will be CHF 450 for the work.",
+      "That will be 450 Swiss francs.",
+      "That will be four hundred fifty dollars.",
+    ]) {
+      const model = new DraftStubModel(() => ({ subject: null, body, bullets: [] }));
+      const draft = await draftForAsk(blogAsk(), NORTHSIDE_SEED, model, "change_order");
+      expect(draft.rejected).toBe(true);
+      expect(draft.text).toContain("Estimate: $600");
+      expect(draft.text).not.toContain("450");
+    }
+    const goodwillModel = new DraftStubModel(() => ({
+      subject: null,
+      body: "That will be CHF 30.",
+      bullets: [],
+    }));
+    const goodwill = await draftForAsk(footerAsk(), NORTHSIDE_SEED, goodwillModel, "goodwill_note");
+    expect(goodwill.rejected).toBe(true);
+    expect(goodwill.text).not.toContain("CHF");
+    expect(goodwill.text).toContain("Hours debited: 0.5h");
   });
 
   it("never lets wrong-currency prose suppress the injected estimate line", () => {
