@@ -1,9 +1,0 @@
-{
-  "model": "meta/muse-ember-1.1:free",
-  "k": 3,
-  "temperature": 0.7,
-  "split": "heldout",
-  "started_at": "2026-12-12T20:52:21.030Z",
-  "commit": "adfd7aee9fdada857a39fe6cb4a49f46433980fd",
-  "inputs_fingerprint": "7c0576a22593cc2f67882eea1769401bf6678a249c90d9f619e2b8dab0c1e906"
-}

@@ -27,7 +27,6 @@
       "src/**",
       "eval/**",
       "!eval/last_run.json",
-      "!eval/runs",
       "tests/**",
       "*.ts",
       "*.json",

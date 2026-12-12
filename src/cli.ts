@@ -30,7 +30,6 @@ export interface CliDeps {
   sleep?: SleepFn;
   stdout: (chunk: string) => void;
   stderr: (chunk: string) => void;
-  cwd?: string;
 }
 
 type ErrorCode = "usage_error" | "invalid_input" | "config_error" | "model_error";

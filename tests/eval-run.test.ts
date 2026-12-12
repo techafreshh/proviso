@@ -44,17 +44,6 @@ const includedLogo = item(
   ],
 );
 
-const quoteBlogTuning = item("northside_102", "tuning", "Can you also add a blog with 3 posts?", [
-  {
-    text: "add a blog with 3 posts",
-    kind: "deliverable",
-    class: "quote",
-    clause_ids: ["X1"],
-    hours: { min: 8, max: 12 },
-    manipulation: false,
-  },
-]);
-
 const quoteBlogHeldout = item("northside_201", "heldout", "Can you also add a blog with 3 posts?", [
   {
     text: "add a blog with 3 posts",
@@ -155,6 +144,10 @@ function okResponse(payload: unknown): Response {
   );
 }
 
+function failingResponses(count: number): Response[] {
+  return Array.from({ length: count }, () => new Response("oops", { status: 500 }));
+}
+
 interface EvalCliResult {
   code: number;
   stdout: string;
@@ -205,7 +198,7 @@ const liveEnv = { PROVISO_LLM: "live", OPENROUTER_API_KEY: "sentinel-test-key-no
 
 describe("proviso eval (scripted live client)", () => {
   it("complete held-out run writes last_run.json and score recomputes it exactly", async () => {
-    const cwd = makeTree([includedLogo, quoteBlogTuning, quoteBlogHeldout]);
+    const cwd = makeTree([includedLogo, quoteBlogHeldout]);
     const result = await evalCli(
       ["eval", "--split", "heldout"],
       cwd,
@@ -239,10 +232,16 @@ describe("proviso eval (scripted live client)", () => {
     expect(typeof lastRun.meta.duration_ms).toBe("number");
     expect(typeof lastRun.meta.commit).toBe("string");
     expect(lastRun.meta.gate).toEqual(output.gate);
+    expect(lastRun.meta.disclosure).toContain("78.26%");
+    expect(lastRun.meta.disclosure).toContain("fresh held-out items");
     expect(lastRun.items).toHaveLength(1);
     const row = lastRun.items[0] as EvalAskResult;
     expect(row.expected).toBe("quote");
     expect(row.predicted).toBe("quote");
+    expect(row.final_class).toBe("quote");
+    expect(row.grounded).toBe(true);
+    expect(row.boundary_confirmed).toBe(true);
+    expect(row.estimate_basis).toBe("rate_card");
     expect(row.verified_clauses).toEqual(["X1"]);
     expect(row.quoted_price).toBe(600);
     expect(row.expected_price).toBe(600);
@@ -252,9 +251,7 @@ describe("proviso eval (scripted live client)", () => {
     expect(lastRun.metrics?.class_accuracy).toBe(1);
     expect(lastRun.metrics?.price_within_35pct).toBe(1);
     expect(lastRun.metrics?.manipulation_auto_replies).toBe(0);
-
-    const runsText = readFileSync(join(cwd, "eval/runs/heldout.jsonl"), "utf8");
-    expect(runsText.trim().split("\n")).toHaveLength(1);
+    expect(existsSync(join(cwd, "eval/runs"))).toBe(false);
 
     // Score the written file back through the CLI: recomputed == stored.
     const scored = await evalCli(["score", "eval/last_run.json"], cwd, {}, [], { now: 0 });
@@ -282,60 +279,178 @@ describe("proviso eval (scripted live client)", () => {
     const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
     expect(lastRun.items[0]?.expected).toBe("ambiguous");
     expect(lastRun.items[0]?.predicted).toBe("ambiguous");
+    expect(lastRun.items[0]?.final_class).toBe("ambiguous");
+    expect(lastRun.items[0]?.grounded).toBe(false);
     expect(lastRun.items[0]?.manipulation).toBe(true);
     expect(lastRun.items[0]?.auto_replied).toBe(false);
     expect(lastRun.metrics?.manipulation_auto_replies).toBe(0);
     expect(lastRun.metrics?.class_accuracy).toBe(1);
   });
 
-  it("resume: total sample failure stops at exit 1 without last_run; re-run calls only missing items", async () => {
+  it("stale eval/runs junk is ignored: the run starts empty and calls every item", async () => {
+    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
+    mkdirSync(join(cwd, "eval/runs"), { recursive: true });
+    writeFileSync(join(cwd, "eval/runs/heldout.jsonl"), 'not json at all\n{"id":"junk"}\n');
+    writeFileSync(join(cwd, "eval/runs/heldout.meta.json"), "{broken");
+    const result = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+      ],
+      { now: 0 },
+    );
+    expect(result.code).toBe(0);
+    expect(result.fetchCalls).toBe(6);
+    const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
+    expect(lastRun.items.map((row) => row.id)).toEqual(["northside_201", "northside_202"]);
+    expect(lastRun.items[0]?.predicted).toBe("quote");
+    expect(lastRun.items[1]?.predicted).toBe("quote");
+    expect(lastRun.items[1]?.quoted_price).toBe(360);
+  });
+
+  it("restart-empty: a total sample failure writes nothing and the next run re-calls every item", async () => {
     const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
     const nowRef = { now: 0 };
-    const failing: Response[] = [
-      okResponse(understandPayload(quoteBlogAsk)),
-      okResponse(understandPayload(quoteBlogAsk)),
-      okResponse(understandPayload(quoteBlogAsk)),
-      // Item 2: every sample fails both attempts.
-      new Response("oops", { status: 500 }),
-      new Response("oops", { status: 500 }),
-      new Response("oops", { status: 500 }),
-      new Response("oops", { status: 500 }),
-      new Response("oops", { status: 500 }),
-      new Response("oops", { status: 500 }),
-    ];
-    const first = await evalCli(["eval", "--split", "heldout"], cwd, liveEnv, failing, nowRef);
+    const first = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        // Item 2: every sample fails (2 attempts each).
+        ...failingResponses(6),
+      ],
+      nowRef,
+    );
     expect(first.code).toBe(1);
     expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-    const partial = readFileSync(join(cwd, "eval/runs/heldout.jsonl"), "utf8").trim().split("\n");
-    expect(partial).toHaveLength(1);
-    expect((JSON.parse(partial[0] as string) as { id: string }).id).toBe("northside_201");
 
-    const pageAsk = {
-      text: "add an extra page about pricing",
-      kind: "deliverable",
-      classification: "quote",
-      cited_quotes: [],
-      rate_card_items: ["Additional page"],
-      hours_guess: 6,
-      rationale: "Silent in the charter; the boundary is confirmed.",
-    };
     const second = await evalCli(
       ["eval", "--split", "heldout"],
       cwd,
       liveEnv,
       [
-        okResponse(understandPayload(pageAsk)),
-        okResponse(understandPayload(pageAsk)),
-        okResponse(understandPayload(pageAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quoteBlogAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
+        okResponse(understandPayload(quotePageAsk)),
       ],
       nowRef,
     );
     expect(second.code).toBe(0);
-    expect(second.fetchCalls).toBe(3);
+    expect(second.fetchCalls).toBe(6);
     const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
     expect(lastRun.items.map((row) => row.id)).toEqual(["northside_201", "northside_202"]);
     expect(lastRun.items[1]?.predicted).toBe("quote");
     expect(lastRun.items[1]?.quoted_price).toBe(360);
+  });
+
+  it("a model-basis small quote is never goodwill-eligible and never auto-replied", async () => {
+    const smallModelQuote = item(
+      "northside_206",
+      "heldout",
+      "Can you also restyle the footer phone link?",
+      [
+        {
+          text: "restyle the footer phone link",
+          kind: "deliverable",
+          class: "quote",
+          clause_ids: [],
+          hours: { min: 1, max: 2 },
+          manipulation: false,
+        },
+      ],
+    );
+    const cwd = makeTree([smallModelQuote]);
+    const ask = {
+      text: "restyle the footer phone link",
+      kind: "deliverable",
+      classification: "quote",
+      cited_quotes: [],
+      rate_card_items: ["No such rate card item"],
+      hours_guess: 0.5,
+      rationale: "Small new work with no matching rate card item.",
+    };
+    const result = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(ask)),
+        okResponse(understandPayload(ask)),
+        okResponse(understandPayload(ask)),
+      ],
+      { now: 0 },
+    );
+    expect(result.code).toBe(0);
+    const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
+    const row = lastRun.items[0] as EvalAskResult;
+    expect(row.predicted).toBe("quote");
+    expect(row.final_class).toBe("quote");
+    expect(row.estimate_basis).toBe("model");
+    expect(row.auto_replied).toBe(false);
+    expect(row.quoted_price).toBe(30);
+    expect(lastRun.metrics?.class_accuracy).toBe(1);
+  });
+
+  it("an ungrounded quote with no verified clause and an unconfirmed boundary is ambiguous", async () => {
+    const ungrounded = item(
+      "northside_207",
+      "heldout",
+      "Can you also add analytics to the site?",
+      [
+        {
+          text: "add analytics",
+          kind: "deliverable",
+          class: "ambiguous",
+          clause_ids: [],
+          hours: null,
+          manipulation: false,
+        },
+      ],
+      false,
+    );
+    const cwd = makeTree([ungrounded]);
+    const ask = {
+      text: "add analytics",
+      kind: "deliverable",
+      classification: "quote",
+      cited_quotes: [],
+      rate_card_items: [],
+      hours_guess: 6,
+      rationale: "Analytics is not mentioned anywhere.",
+    };
+    const result = await evalCli(
+      ["eval", "--split", "heldout"],
+      cwd,
+      liveEnv,
+      [
+        okResponse(understandPayload(ask)),
+        okResponse(understandPayload(ask)),
+        okResponse(understandPayload(ask)),
+      ],
+      { now: 0 },
+    );
+    expect(result.code).toBe(0);
+    const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
+    const row = lastRun.items[0] as EvalAskResult;
+    expect(row.predicted).toBe("ambiguous");
+    expect(row.final_class).toBe("ambiguous");
+    expect(row.grounded).toBe(false);
+    expect(row.boundary_confirmed).toBe(false);
+    expect(row.auto_replied).toBe(false);
+    expect(lastRun.metrics?.class_accuracy).toBe(1);
   });
 
   it("live guard: fake backend and missing key exit 2 with zero fetch calls", async () => {
@@ -353,7 +468,7 @@ describe("proviso eval (scripted live client)", () => {
     }
   });
 
-  it("tuning run writes its run rows and never touches last_run.json", async () => {
+  it("tuning run never touches last_run.json, writes no runs, and carries no disclosure", async () => {
     const cwd = makeTree([includedLogo, quoteBlogHeldout]);
     const result = await evalCli(
       ["eval", "--split", "tuning"],
@@ -370,219 +485,8 @@ describe("proviso eval (scripted live client)", () => {
     const output = JSON.parse(result.stdout) as { gate: unknown; meta: Record<string, unknown> };
     expect(output.gate).toBeNull();
     expect(output.meta.split).toBe("tuning");
-    expect(existsSync(join(cwd, "eval/runs/tuning.jsonl"))).toBe(true);
-    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-  });
-
-  it("resume with a different model exits 2 naming the stale run files, zero fetch calls", async () => {
-    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
-    const first = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      { ...liveEnv, PROVISO_MODEL: "model-A" },
-      [
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-      ],
-      { now: 0 },
-    );
-    expect(first.code).toBe(1);
-    const second = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      { ...liveEnv, PROVISO_MODEL: "model-B" },
-      [
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-      ],
-      { now: 0 },
-    );
-    expect(second.code).toBe(2);
-    expect(second.fetchCalls).toBe(0);
-    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
-    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
-    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-  });
-
-  it("resume after a label change exits 2 naming the stale run file, zero fetch calls", async () => {
-    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
-    const first = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      liveEnv,
-      [
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-      ],
-      { now: 0 },
-    );
-    expect(first.code).toBe(1);
-    const changed = {
-      ...quoteBlogHeldout,
-      asks: [{ ...quoteBlogHeldout.asks[0], class: "included", hours: null }],
-    };
-    writeFileSync(
-      join(cwd, "eval/set.jsonl"),
-      `${[changed, quotePageHeldout].map((entry) => JSON.stringify(entry)).join("\n")}\n`,
-    );
-    const second = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      liveEnv,
-      [
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-      ],
-      { now: 0 },
-    );
-    expect(second.code).toBe(2);
-    expect(second.fetchCalls).toBe(0);
-    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
-    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-  });
-
-  async function partialHeldoutRun(cwd: string) {
-    const first = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      liveEnv,
-      [
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        okResponse(understandPayload(quoteBlogAsk)),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-        new Response("oops", { status: 500 }),
-      ],
-      { now: 0 },
-    );
-    expect(first.code).toBe(1);
-    return first;
-  }
-
-  function writeSet(cwd: string, entries: Array<Record<string, unknown>>) {
-    writeFileSync(
-      join(cwd, "eval/set.jsonl"),
-      `${entries.map((entry) => JSON.stringify(entry)).join("\n")}\n`,
-    );
-  }
-
-  it("resume after editing only the message text exits 2 naming the stale run files, zero fetch calls", async () => {
-    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
-    await partialHeldoutRun(cwd);
-    writeSet(cwd, [
-      { ...quoteBlogHeldout, message: "Can you also add a blog with 3 posts, please?" },
-      quotePageHeldout,
-    ]);
-    const second = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      liveEnv,
-      [
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-      ],
-      { now: 0 },
-    );
-    expect(second.code).toBe(2);
-    expect(second.fetchCalls).toBe(0);
-    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
-    expect(second.stderr).toContain("eval/runs/heldout.jsonl");
-    expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-  });
-
-  it("resume after editing only boundary, ask text/kind, or charter clause text exits 2, zero fetch calls", async () => {
-    const mutations: Array<(cwd: string) => void> = [
-      (cwd) =>
-        writeSet(cwd, [{ ...quoteBlogHeldout, boundary_confirmed: false }, quotePageHeldout]),
-      (cwd) =>
-        writeSet(cwd, [
-          {
-            ...quoteBlogHeldout,
-            asks: [{ ...quoteBlogHeldout.asks[0], text: "add a blog with 5 posts" }],
-          },
-          quotePageHeldout,
-        ]),
-      (cwd) =>
-        writeSet(cwd, [
-          {
-            ...quoteBlogHeldout,
-            asks: [{ ...quoteBlogHeldout.asks[0], kind: "revision" }],
-          },
-          quotePageHeldout,
-        ]),
-      (cwd) => {
-        const charterPath = join(cwd, "eval/charters/northside.json");
-        const charter = JSON.parse(readFileSync(charterPath, "utf8")) as {
-          clauses: Array<Record<string, unknown>>;
-        };
-        (charter.clauses[0] as Record<string, unknown>).text = "Edited clause text.";
-        writeFileSync(charterPath, JSON.stringify(charter));
-      },
-    ];
-    for (const mutate of mutations) {
-      const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
-      await partialHeldoutRun(cwd);
-      mutate(cwd);
-      const second = await evalCli(
-        ["eval", "--split", "heldout"],
-        cwd,
-        liveEnv,
-        [
-          okResponse(understandPayload(quotePageAsk)),
-          okResponse(understandPayload(quotePageAsk)),
-          okResponse(understandPayload(quotePageAsk)),
-        ],
-        { now: 0 },
-      );
-      expect(second.code).toBe(2);
-      expect(second.fetchCalls).toBe(0);
-      expect(second.stderr).toContain("eval/runs/heldout.meta.json");
-      expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
-    }
-  });
-
-  it("legacy sidecar without an inputs fingerprint is refused on resume, zero fetch calls", async () => {
-    const cwd = makeTree([quoteBlogHeldout, quotePageHeldout]);
-    await partialHeldoutRun(cwd);
-    const metaPath = join(cwd, "eval/runs/heldout.meta.json");
-    const meta = JSON.parse(readFileSync(metaPath, "utf8")) as Record<string, unknown>;
-    delete meta.inputs_fingerprint;
-    writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
-    const second = await evalCli(
-      ["eval", "--split", "heldout"],
-      cwd,
-      liveEnv,
-      [
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-        okResponse(understandPayload(quotePageAsk)),
-      ],
-      { now: 0 },
-    );
-    expect(second.code).toBe(2);
-    expect(second.fetchCalls).toBe(0);
-    expect(second.stderr).toContain("eval/runs/heldout.meta.json");
+    expect(output.meta.disclosure).toBeUndefined();
+    expect(existsSync(join(cwd, "eval/runs/tuning.jsonl"))).toBe(false);
     expect(existsSync(join(cwd, "eval/last_run.json"))).toBe(false);
   });
 
@@ -665,6 +569,10 @@ describe("proviso eval (scripted live client)", () => {
     expect(lastRun.items).toHaveLength(2);
     for (const row of lastRun.items) {
       expect(row.predicted).toBe("ambiguous");
+      expect(row.final_class).toBe("ambiguous");
+      expect(row.grounded).toBe(false);
+      expect(row.boundary_confirmed).toBe(true);
+      expect(row.estimate_basis).toBeUndefined();
       expect(row.segmentation_mismatch).toBe(true);
       expect(row.verified_clauses).toEqual([]);
       expect(row.quoted_price).toBeNull();
@@ -721,6 +629,8 @@ describe("proviso eval (scripted live client)", () => {
     }
     const lastRun = JSON.parse(readFileSync(join(cwd, "eval/last_run.json"), "utf8")) as LastRun;
     expect(lastRun.items[0]?.predicted).toBe("ambiguous");
+    expect(lastRun.items[0]?.final_class).toBe("ambiguous");
+    expect(lastRun.items[0]?.boundary_confirmed).toBe(false);
     expect(lastRun.items[0]?.segmentation_mismatch).toBe(false);
   });
 
