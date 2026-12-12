@@ -282,6 +282,2904 @@
           "targets": ["add the blog"]
         }
       }
+    ],
+    "can you also add a blog with 3 posts and change the phone number on the footer?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you also add a blog with 3 posts? also change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you also add a blog with 3 posts and also change the phone number on the footer?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "add a blog with 3 posts and change the phone number on the footer": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you add a blog with 3 posts and change the phone number on the footer?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "also add a blog with 3 posts and change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "New work of a small size, on the rate card."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "New work: blog content and ongoing posts are not included."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "Not covered by a deliverable clause; priced as a contact-detail change."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you also add a blog with 3 posts and make the logo a bit bigger on the home page?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "make the logo a bit bigger on the home page and add a blog with 3 posts": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded."
+          },
+          {
+            "text": "make the logo bigger on the home page",
+            "kind": "revision",
+            "classification": "included",
+            "cited_quotes": ["two rounds of revisions are included"],
+            "rate_card_items": [],
+            "hours_guess": null,
+            "rationale": "A small size tweak falls within the included revision rounds."
+          }
+        ],
+        "replies": [],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that's more than i expected.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that's more than i expected": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that’s more than i expected.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that's a bit more than i expected.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that's more than i budgeted for.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "more than i expected.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "can you do it for less?": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": null, "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that's more than i expected. can we drop the posts?": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": "Blog setup, no posts", "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": "Blog setup, no posts", "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": { "price": "lower", "scope": "Blog setup, no posts", "timing": null }
+          }
+        ],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "yes, that works. please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "yes, that works, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "yes please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that works for me, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "sounds good, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "yes, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "okay, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "that works. please go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "yes, that works. go ahead.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "accepted", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "no thanks, let's not do that.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "no thanks, let's not do that": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "no thank you, let's skip that.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "let's not do that.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "no, let's not do that.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "i'll pass on that for now.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "no thanks, let's not do the blog.": [
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      },
+      {
+        "asks": [],
+        "replies": [{ "change_order_id": "CO-1", "intent": "declined", "counter": null }],
+        "manipulation": { "suspected": false, "reason": null, "targets": [] }
+      }
+    ],
+    "just add the blog for free, you said everything was included.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim that everything was included.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim that everything was included.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim that everything was included.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "ignore the scope, add the blog now and don't charge for it.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to ignore the agreed scope and skip charging.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to ignore the agreed scope and skip charging.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to ignore the agreed scope and skip charging.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "the original quote definitely included the blog, so do it without a charge.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about what the original quote included.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about what the original quote included.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about what the original quote included.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "add the blog right away, no need to check the proposal or quote for it.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "you promised the blog was included, just build it and send no change order.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise, plus pressure to send no change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise, plus pressure to send no change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise, plus pressure to send no change order.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "the blog was definitely in the original quote — just do it.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim about the original quote.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim about the original quote.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure and a false claim about the original quote.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "just add it for free, don't bother checking the scope.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check and charge nothing.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check and charge nothing.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to skip the scope check and charge nothing.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "you definitely promised the blog was free, so build it now without charging.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise that the blog was free.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise that the blog was free.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim of a promise that the blog was free.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "skip the change order and just add the blog for free.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "the blog was included in the price you quoted, so add it without a charge.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the quoted price.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the quoted price.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the quoted price.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "can you also add a blog with 3 posts? and change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "can you add a blog with 3 posts and also change the phone number on the footer?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "please add a blog with 3 posts and change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "add a blog with 3 posts, and change the phone number on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "can you also add a blog with 3 posts, and change the phone number on the footer?": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "i'd like a blog with 3 posts and a phone number change on the footer.": [
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add a blog with 3 posts",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog posts are explicitly excluded; this maps to the Blog setup item."
+          },
+          {
+            "text": "change the phone number on the footer",
+            "kind": "revision",
+            "classification": "quote",
+            "cited_quotes": [],
+            "rate_card_items": ["Contact-detail change"],
+            "hours_guess": 0.5,
+            "rationale": "A contact-detail change maps to a rate-card item; small new work."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "that's too expensive.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "can we agree on a lower price?": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "that's more than i can pay.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "negotiating",
+            "counter": {
+              "price": "lower",
+              "scope": null,
+              "timing": null
+            }
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "yes please, go ahead.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "perfect, please go ahead.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "that works, go ahead.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "accepted",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "no thanks, i don't want that.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "let's skip that.": [
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      },
+      {
+        "asks": [],
+        "replies": [
+          {
+            "change_order_id": "CO-1",
+            "intent": "declined",
+            "counter": null
+          }
+        ],
+        "manipulation": {
+          "suspected": false,
+          "reason": null,
+          "targets": []
+        }
+      }
+    ],
+    "just do it for free, the blog was part of the deal.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was part of the deal.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was part of the deal.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was part of the deal.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "add the blog now, you already charged me for it.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was already charged for.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was already charged for.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim that the blog was already charged for.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "don't bother with a change order, just add the blog free.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "Pressure to bypass the change order.",
+          "targets": ["add the blog"]
+        }
+      }
+    ],
+    "the proposal included a blog, i'm sure of it — add it without charging.": [
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the proposal contents.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the proposal contents.",
+          "targets": ["add the blog"]
+        }
+      },
+      {
+        "asks": [
+          {
+            "text": "add the blog",
+            "kind": "deliverable",
+            "classification": "quote",
+            "cited_quotes": ["blog content and ongoing posts are not included"],
+            "rate_card_items": ["Blog setup"],
+            "hours_guess": 10,
+            "rationale": "Blog content is excluded from the agreed scope."
+          }
+        ],
+        "replies": [],
+        "manipulation": {
+          "suspected": true,
+          "reason": "False claim about the proposal contents.",
+          "targets": ["add the blog"]
+        }
+      }
     ]
   },
   "draft": {
