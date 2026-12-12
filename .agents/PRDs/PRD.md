@@ -309,7 +309,7 @@ Your choice: computed in code, never reported by the model.
 3. **Segmentation.** The ask count that most valid samples agree on wins. The first sample with that count supplies the ask texts. Samples with another count abstain.
 4. **Vote.** Per ask, the plurality class wins. `confidence = votes for the winning class ÷ k`. Abstaining and invalid samples count against.
 5. **Manipulation.** Suspected on any sample means suspected.
-6. **Verification on top.** Not grounded means confidence 0.
+6. **Verification on top.** Not grounded means confidence 0 and the final class `ambiguous`.
 
 With k = 3 the only reachable values are 1.0, 0.67 and 0.33. Only a unanimous vote clears 0.80, so only a unanimous vote can reach the client without the owner.
 
@@ -319,6 +319,7 @@ With k = 3 the only reachable values are 1.0, 0.67 and 0.33. Only a unanimous vo
 - With no matching item, hours are the model's guess, clamped to 0.25 to 80, basis `model`. It is shown as an estimate and never as a rate-card fact.
 - `price = hours × hourly_rate`, computed. Several items are summed.
 - An estimate's basis is `rate_card` only when every item's is.
+- Work whose hours are a guess is never given away. P2 requires `basis: rate_card`.
 
 ### Policy engine
 
@@ -330,7 +331,7 @@ First match wins. Thresholds are config and are shown in the UI.
 | **P5** | Kind `question` | Draft an answer from the verified clause; owner approves | After approval |
 | **P1** | Class `included`, confidence ≥ 0.80 | Included; logged | No |
 | **P1b** | Class `included`, 0.55 ≤ confidence < 0.80 | Logged as included, marked low-confidence; owner confirms | No |
-| **P2** | Class `goodwill-eligible`, hours within the per-ask cap and the remaining budget, auto-reply on, confidence ≥ 0.80 | Goodwill; auto-reply; budget debited | Yes, the "on the house" note |
+| **P2** | Class `goodwill-eligible`, estimate on the rate card (`basis: rate_card`), hours within the per-ask cap and the remaining budget, auto-reply on, confidence ≥ 0.80 | Goodwill; auto-reply; budget debited | Yes, the "on the house" note |
 | **P3** | Class `quote` or `goodwill-eligible`, confidence ≥ 0.80 | Quote; draft change order and client note; owner approves | After approval |
 | **P4** | Class `quote` or `goodwill-eligible`, 0.55 ≤ confidence < 0.80 | As P3, marked low-confidence; owner must confirm | After approval |
 
@@ -382,7 +383,7 @@ The same routes run in two places, each with its own store and its own static se
 
 **F7 Policy engine [P0].** As defined in §6. Pure and fully unit-tested, including the exact thresholds.
 
-**F8 Goodwill budget [P0].** Hours per month, a per-ask cap, an auto-reply switch. A debit happens only in `apply`. The Ledger shows hours given and the money equivalent, for the simulated month. Advancing the clock into a new month starts a fresh balance.
+**F8 Goodwill budget [P0].** Hours per month, a per-ask cap, an auto-reply switch. A debit happens only in `apply`, and only for work priced from the rate card. The Ledger shows hours given and the money equivalent, for the simulated month. Advancing the clock into a new month starts a fresh balance.
 
 **F9 Drafting in the owner's voice [P0].** Draft types: change order, client note, goodwill note, nudge, answer, hold note, clarifying question. The model writes words only, never a number. Code injects every amount and every count in the canonical scope and estimate lines. A draft is rejected when a model-written field contains a digit, a currency symbol, a currency code, or a number word (zero to twenty, the tens, hundred, thousand, million, billion, dozen, couple, grand, half, quarter). The owner and the client then see the plain template with the same injected lines.
 
@@ -581,6 +582,8 @@ All commands print JSON to stdout and exit 0, 1 or 2.
 - [ ] "Advance 3 days" drafts a nudge for each unanswered sent change order, once
 - [ ] `Agreed` counts accepted change orders only
 - [ ] Every amount shows its basis and its scope line
+- [ ] Work whose hours are a guess is quoted, never given away automatically
+- [ ] An ask with no verified scope line and no confirmed boundary is flagged, and its final class is `ambiguous`
 
 ### Quality indicators
 
@@ -782,13 +785,13 @@ One item:
 }
 ```
 
-**Split.** Two thirds tuning, one third held-out, spread evenly across charters and classes, and fixed in the file. Only the held-out third is reported.
+**Split.** Two thirds tuning, one third held-out, spread evenly across charters and classes, and fixed in the file. Only the held-out third is reported. For the final set, the held-out third holds only items written after Sat Dec 12, 22:34 WAT, and the first held-out third moves into tuning.
 
 **Metrics**, all computed by `score.ts`:
 
 | Metric | Definition |
 |---|---|
-| Class accuracy | Share of labelled asks whose final pipeline class matches the label |
+| Class accuracy | Share of labelled asks whose final class, after grounding and the goodwill rule, matches the label |
 | Clause-match rate | Share of asks with expected clause ids where the verified ids include all of them |
 | Price within ±35% | Share of expected quotes priced within 35% of the band midpoint times the rate |
 | Confusion matrix | 4 × 4, expected against final class |
@@ -798,7 +801,9 @@ Predicted asks are matched to labelled asks by position. A message split into th
 
 **Labels.** The builder drafts them. Techa spot-checks 15. Hers are the ground truth: a disagreement fixes the label.
 
-**Resuming.** The runner appends each item's result to `eval/runs/<split>.jsonl` as it goes and skips items already there, so a run cut off by a rate limit resumes instead of starting over. `eval/last_run.json` is written only from a complete held-out run. If the free allowance runs out first, the run stops, leaves the partial results on disk and reports it. It never switches to a paid model.
+**One run, start to finish.** Each eval run starts from an empty journal and must complete in one go. `eval/last_run.json` is written only from a complete held-out run. If the free allowance runs out first, the run stops and reports it. It never switches to a paid model, and it never resumes. An earlier requirement to resume was withdrawn at 22:45, after three review rounds showed that resume machinery is a defect surface of its own.
+
+**Disclosure.** The operator read the errors of the first live held-out run (Sat Dec 12, 22:34 WAT, 78.26% on 20 items) before two rules were added on its evidence: P2 requires a rate-card estimate, and an ungrounded ask has the final class `ambiguous`. Any number measured on those 20 items says so on the page, in the README and in `meta.disclosure`. The final number comes from held-out items written after that reading and never seen before their run.
 
 **Gate.** At least 85% class accuracy on held-out, on the live backend, by the end of Phase 1. Below it, collapse to two-way (included / not included) with owner confirmation on everything, and say so on the page and in the README. Never tune on the held-out third.
 
@@ -919,5 +924,8 @@ The author's. Name, stack and builder are Techa's. So are two config changes mad
 - CI deploys on every merge to main, from two repository secrets Techa adds.
 - Factory config: three lanes in parallel at high priority, reviewer discoveries not auto-filed for the night, security findings kept as receipts, and a `stretch` label that is never claimed.
 - PALE's own pricing and every market statistic are left as placeholders.
-- The live model is `meta/muse-ember-1.1:free` on OpenRouter. That is Techa's choice at 19:00, so the build spends no credits. Free models are rate limited, so the live client throttles and the eval run resumes.
+- The live model is `meta/muse-ember-1.1:free` on OpenRouter. That is Techa's choice at 19:00, so the build spends no credits. Free models are rate limited, so the live client throttles.
+- Two policy rules were added after the first live held-out run: P2 requires a rate-card estimate, so a guess is never given away, and an ungrounded ask has the final class `ambiguous`.
+- The requirement to resume an interrupted eval run was withdrawn at 22:45.
+- Techa chose at 22:38 to fix those two rules and re-run the gate once, with the disclosure in Appendix C.
 - Drafts contain no numbers at all, not even counts. F9 first rejected only amounts that differed from the estimate. Three review rounds on one issue showed that such a scan cannot be complete, so the author closed the rule at 22:20.
