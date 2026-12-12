@@ -3,8 +3,10 @@ import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import { createApp } from "./http/app.ts";
+import { SqliteStore } from "./store/sqlite.ts";
 
-const app = createApp();
+const store = new SqliteStore(process.env.PROVISO_DB_PATH ?? ":memory:");
+const app = createApp({ store });
 
 export function parsePort(value: string | undefined): number {
   const rawPort = Number.parseInt(value ?? "", 10);

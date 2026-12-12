@@ -1,6 +1,13 @@
+import type { Context } from "hono";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { MiddlewareHandler } from "hono/types";
+import { CONFIG, MAX_MESSAGES_PER_SESSION } from "../core/config.ts";
+import type { Ask, Charter } from "../core/schemas.ts";
+import { MemoryStore } from "../store/memory.ts";
+import { NORTHSIDE_SEED } from "../store/seed.ts";
+import type { SessionRecord, Store } from "../store/store.ts";
+import { buildSessionCookie, isFreshSession, parseSessionCookie } from "./cookies.ts";
 import { apiError } from "./errors.ts";
 
 // Malformed JSON must never surface as a 500 (AGENTS.md rule 8). The body is
@@ -24,12 +31,143 @@ const rejectMalformedJson: MiddlewareHandler = async (c, next) => {
   await next();
 };
 
-export function createApp() {
+export interface CreateAppDeps {
+  store?: Store;
+  seed?: Charter;
+  now?: () => Date;
+  newId?: () => string;
+}
+
+const QUOTED_NOT_AGREED_STATUSES = new Set([
+  "quoted",
+  "approved",
+  "edited",
+  "sent",
+  "negotiating",
+  "declined",
+  "lapsed",
+]);
+
+function isSecureRequest(c: Context): boolean {
+  const forwarded = c.req.header("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwarded) return forwarded === "https";
+  try {
+    return new URL(c.req.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function buildState(store: Store, session: SessionRecord, seed: Charter) {
+  const charter = (await store.getCharter(session.id)) ?? seed;
+  const messages = await store.listMessages(session.id);
+  const asks = await store.listAsks(session.id);
+  const month = session.simNow.slice(0, 7);
+  const goodwillHoursGiven = await store.goodwillGiven(session.id, month);
+
+  let agreed = 0;
+  let quotedNotAgreed = 0;
+  for (const ask of asks as Ask[]) {
+    const price = ask.estimate?.price ?? 0;
+    if (ask.status === "accepted") {
+      agreed += price;
+    } else if (QUOTED_NOT_AGREED_STATUSES.has(ask.status)) {
+      quotedNotAgreed += price;
+    }
+  }
+
+  return {
+    session: {
+      id: session.id,
+      simNow: session.simNow,
+      messagesLeft: Math.max(0, MAX_MESSAGES_PER_SESSION - messages.length),
+    },
+    charter,
+    thread: { messages },
+    asks,
+    ledger: {
+      agreed,
+      quotedNotAgreed,
+      goodwillHoursGiven,
+      goodwillHoursPerMonth: charter.goodwill.hoursPerMonth,
+    },
+    config: {
+      k: CONFIG.k,
+      lowConfidence: CONFIG.lowConfidence,
+      highConfidence: CONFIG.highConfidence,
+      followupAfterHours: CONFIG.followupAfterHours,
+    },
+  };
+}
+
+export function createApp(deps: CreateAppDeps = {}) {
+  const store = deps.store ?? new MemoryStore();
+  const seed = deps.seed ?? NORTHSIDE_SEED;
+  const now = deps.now ?? (() => new Date());
+  const newId = deps.newId ?? (() => crypto.randomUUID());
+
   const app = new Hono();
 
   app.use("*", rejectMalformedJson);
 
   app.get("/healthz", (c) => c.json({ ok: true }));
+
+  app.post("/api/session", async (c) => {
+    const text = await c.req.raw.clone().text();
+    let reset = false;
+    if (text.trim() !== "") {
+      let body: unknown;
+      try {
+        body = JSON.parse(text) as unknown;
+      } catch {
+        return apiError(c, 400, "invalid_json", "Request body is not valid JSON.");
+      }
+      // Only the reset flag is read. Decisions and balances are never taken
+      // from the browser (PRD §9); they are derived on the server.
+      if (
+        body !== null &&
+        typeof body === "object" &&
+        !Array.isArray(body) &&
+        (body as { reset?: unknown }).reset === true
+      ) {
+        reset = true;
+      }
+    }
+
+    const nowDate = now();
+    const nowIso = nowDate.toISOString();
+    const cookieId = parseSessionCookie(c.req.header("cookie"));
+    const existing = cookieId ? await store.getSession(cookieId) : null;
+
+    let session: SessionRecord;
+    if (existing && isFreshSession(existing.createdAt, nowDate)) {
+      if (reset) {
+        await store.resetSession(existing.id, seed, nowIso);
+        session = (await store.getSession(existing.id)) ?? { ...existing, simNow: nowIso };
+      } else {
+        session = existing;
+      }
+    } else {
+      const id = newId();
+      session = await store.createSession({ id, seed, createdAt: nowIso, simNow: nowIso });
+    }
+
+    const state = await buildState(store, session, seed);
+    c.header("Set-Cookie", buildSessionCookie(session.id, isSecureRequest(c)));
+    return c.json(state);
+  });
+
+  app.get("/api/session", async (c) => {
+    const nowDate = now();
+    const cookieId = parseSessionCookie(c.req.header("cookie"));
+    const existing = cookieId ? await store.getSession(cookieId) : null;
+    if (!existing || !isFreshSession(existing.createdAt, nowDate)) {
+      return apiError(c, 404, "session_not_found", "No session was found for this visit.");
+    }
+    const state = await buildState(store, existing, seed);
+    c.header("Set-Cookie", buildSessionCookie(existing.id, isSecureRequest(c)));
+    return c.json(state);
+  });
 
   app.notFound((c) => apiError(c, 404, "not_found", "The requested path was not found."));
 
