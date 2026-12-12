@@ -102,7 +102,11 @@ export class LiveModelClient implements ModelClient {
   private readonly now: () => number;
   private readonly sleep: SleepFn;
   // Serialized promise chain: each request start waits its turn, so starts
-  // are spaced at least 60000/rpm apart per client instance.
+  // are spaced at least 60000/rpm apart per client instance. The limiter is
+  // per-instance (two clients allow 2x rpm); the CLI constructs exactly one
+  // client per run, so the cap holds for this issue's entrypoints. Any
+  // future server wiring must reuse a single client per process (or inject
+  // a shared limiter) for the global PROVISO_RPM cap to hold.
   private chain: Promise<void> = Promise.resolve();
   private nextStartAt = 0;
 
