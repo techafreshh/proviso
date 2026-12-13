@@ -20,7 +20,7 @@ No API key and no Cloudflare account are needed. Node 22 or newer:
 npm install && npm run dev
 ```
 
-That serves the app on the `fake` model backend with recorded fixtures, so it runs fully offline with no key. To run the production build as one foreground process instead:
+That serves the app on the `fake` model backend with recorded fixtures, so it runs fully offline with no key. Starting dev also applies the local D1 migrations automatically (`predev`), so no Cloudflare account or setup is needed. To run the production build as one foreground process instead:
 
 ```sh
 npm run build

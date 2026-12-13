@@ -58,6 +58,25 @@ describe("README packaging", () => {
     expect(readme).toContain("78.26%");
     expect(readme.toLowerCase()).toContain("accuracy");
   });
+
+  it("accuracy table matches the committed held-out run, derived from the files", () => {
+    const lastRun = JSON.parse(
+      readFileSync(join(process.cwd(), "eval", "last_run.json"), "utf8"),
+    ) as {
+      meta: { model: string; k: number; gate?: { mode?: string } };
+      metrics: { n: number; class_accuracy: number };
+    };
+    const heldoutItems = readFileSync(join(process.cwd(), "eval", "set.jsonl"), "utf8")
+      .split("\n")
+      .filter((line) => line.trim().length > 0)
+      .map((line) => JSON.parse(line) as { split: string })
+      .filter((item) => item.split === "heldout").length;
+    expect(readme).toContain(lastRun.meta.model);
+    expect(readme).toContain(lastRun.metrics.class_accuracy.toFixed(4));
+    expect(readme).toContain(`${heldoutItems} items`);
+    expect(readme).toContain(`${lastRun.metrics.n} asks`);
+    expect(readme).toContain(lastRun.meta.gate?.mode ?? "three-way");
+  });
 });
 
 describe("submission draft", () => {

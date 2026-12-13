@@ -50,16 +50,26 @@ function modelFromEnv(env: Env): ModelClient {
   return client;
 }
 
+// One fallback store per isolate: a fresh MemoryStore per request would
+// lose every session between requests when no D1 binding is present.
+const fallbackStore = new MemoryStore();
+
+// The committed held-out run travels with the Worker bundle, so the
+// Accuracy panel recomputes from it on the public URL and in
+// `npm run dev` exactly as the Node entry does from disk.
+const lastRunText = JSON.stringify(lastRun);
+
 export default {
   async fetch(request: Request, env?: Env) {
-    const store = env?.DB ? new D1Store(env.DB as unknown as D1DatabaseLike) : new MemoryStore();
+    const store = env?.DB ? new D1Store(env.DB as unknown as D1DatabaseLike) : fallbackStore;
     const bindings = env ?? {};
     return createApp({
       store,
       model: modelFromEnv(bindings),
-      // The accuracy file is bundled in, so /api/accuracy has a number on
-      // the public URL without a filesystem; metrics recompute as in Node.
-      loadLastRun: async () => JSON.stringify(lastRun),
+      // The committed held-out run is bundled in, so /api/accuracy has a
+      // number on the public URL without a filesystem; metrics recompute
+      // as in Node.
+      loadLastRun: async () => lastRunText,
     }).fetch(request, bindings);
   },
 };
