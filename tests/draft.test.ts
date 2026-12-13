@@ -43,6 +43,7 @@ interface StateBody {
 
 // Overrides only the draft shape; understanding stays on recorded fixtures.
 class DraftStubModel implements ModelClient {
+  readonly backend = "fake" as const;
   private readonly inner = new FakeModelClient();
   private readonly draftBehaviour: (input: DraftInput) => unknown;
 

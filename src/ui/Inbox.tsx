@@ -10,6 +10,7 @@ import {
 } from "./api.ts";
 import { LedgerPanel } from "./LedgerPanel.tsx";
 import { PolicyPanel } from "./PolicyPanel.tsx";
+import { ScriptedBanner } from "./ScriptedBanner.tsx";
 import {
   buildThreadEntries,
   composerState,
@@ -295,6 +296,9 @@ export function Inbox({ view }: { view: InboxView }) {
 
   return (
     <section className="flex flex-1 flex-col">
+      <div className="px-3 pt-3">
+        <ScriptedBanner backend={state.backend} />
+      </div>
       <div
         ref={threadRef}
         className="flex h-[58dvh] shrink-0 flex-col gap-2 overflow-y-auto px-3 py-3"
