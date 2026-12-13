@@ -117,7 +117,10 @@ export async function buildState(
     },
     charter,
     thread: { messages },
-    asks,
+    asks: asks.map((ask) => ({
+      ...ask,
+      changeOrderId: changeOrderIdByAskId.get(ask.id) ?? null,
+    })),
     negotiations,
     ledger: {
       agreed,

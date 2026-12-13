@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccuracyPanel } from "./AccuracyPanel.tsx";
 import {
   ApiClientError,
+  advanceSession,
   createSession,
   getSession,
   postMessage,
@@ -54,6 +55,11 @@ function DecisionCard({
   return (
     <article className="max-w-[85%] self-start rounded-2xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm">
       <p className="text-sm text-neutral-800">{entry.text}</p>
+      {entry.changeOrderId ? (
+        <p className="mt-1 text-xs font-medium text-neutral-600">
+          Change order {entry.changeOrderId}
+        </p>
+      ) : null}
       {entry.formattedPrice ? (
         <p className="mt-1 text-base font-semibold text-neutral-900">{entry.formattedPrice}</p>
       ) : null}
@@ -182,6 +188,8 @@ export function Inbox({ view }: { view: InboxView }) {
   const [sendError, setSendError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [advancing, setAdvancing] = useState(false);
+  const [advanceError, setAdvanceError] = useState<string | null>(null);
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
   const threadRef = useRef<HTMLDivElement | null>(null);
 
@@ -225,10 +233,10 @@ export function Inbox({ view }: { view: InboxView }) {
   const composer = composerState(composerText);
 
   async function send(text: string, source: "composer" | "chip") {
-    // Never start a send while a reset is in flight (or vice versa in
-    // handleReset): the later response would overwrite the earlier one
-    // with stale state.
-    if (pending || resetting) {
+    // Never start a send while a reset or advance is in flight (or vice
+    // versa in handleReset/handleAdvance): the later response would
+    // overwrite the earlier one with stale state.
+    if (pending || resetting || advancing) {
       return;
     }
     setPending(true);
@@ -251,7 +259,7 @@ export function Inbox({ view }: { view: InboxView }) {
   }
 
   async function handleReset() {
-    if (resetting || pending) {
+    if (resetting || pending || advancing) {
       return;
     }
     setResetting(true);
@@ -261,6 +269,7 @@ export function Inbox({ view }: { view: InboxView }) {
       setState(fresh);
       setComposerText("");
       setSendError(null);
+      setAdvanceError(null);
       setExpandedOverrides({});
     } catch (err) {
       setResetError(
@@ -268,6 +277,23 @@ export function Inbox({ view }: { view: InboxView }) {
       );
     } finally {
       setResetting(false);
+    }
+  }
+
+  async function handleAdvance() {
+    if (advancing || resetting || pending) {
+      return;
+    }
+    setAdvancing(true);
+    setAdvanceError(null);
+    try {
+      setState(await advanceSession(3));
+    } catch (err) {
+      setAdvanceError(
+        err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setAdvancing(false);
     }
   }
 
@@ -332,7 +358,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <button
               key={chip}
               type="button"
-              disabled={pending || resetting}
+              disabled={pending || resetting || advancing}
               onClick={() => void send(chip, "chip")}
               className="min-h-11 rounded-full border border-neutral-300 bg-white px-3 text-sm text-neutral-800 disabled:opacity-50"
             >
@@ -351,7 +377,7 @@ export function Inbox({ view }: { view: InboxView }) {
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (composer.canSubmit && !pending && !resetting) {
+            if (composer.canSubmit && !pending && !resetting && !advancing) {
               void send(composerText, "composer");
             }
           }}
@@ -363,7 +389,7 @@ export function Inbox({ view }: { view: InboxView }) {
             <textarea
               id="proviso-composer"
               value={composerText}
-              disabled={pending || resetting}
+              disabled={pending || resetting || advancing}
               onChange={(event) => setComposerText(event.target.value)}
               placeholder="Ask for something new…"
               rows={2}
@@ -388,7 +414,7 @@ export function Inbox({ view }: { view: InboxView }) {
           </div>
           <button
             type="submit"
-            disabled={pending || resetting || !composer.canSubmit}
+            disabled={pending || resetting || advancing || !composer.canSubmit}
             className="min-h-11 min-w-11 rounded-full bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-40"
           >
             Send
@@ -401,8 +427,11 @@ export function Inbox({ view }: { view: InboxView }) {
           state={state}
           onReset={() => void handleReset()}
           resetting={resetting}
-          pending={pending}
+          pending={pending || advancing}
           resetError={resetError}
+          onAdvance={() => void handleAdvance()}
+          advancing={advancing}
+          advanceError={advanceError}
         />
         <PolicyPanel state={state} />
         <AccuracyPanel />

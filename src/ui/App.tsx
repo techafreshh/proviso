@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccuracyPanel } from "./AccuracyPanel.tsx";
-import { loadState, resetSession, type SessionState } from "./api.ts";
+import { advanceSession, loadState, resetSession, type SessionState } from "./api.ts";
 import { CharterPanel } from "./CharterPanel.tsx";
 import { Inbox } from "./Inbox.tsx";
 import { LedgerPanel } from "./LedgerPanel.tsx";
@@ -23,6 +23,8 @@ export function App() {
   const [view, setView] = useState<View>("owner");
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [advancing, setAdvancing] = useState(false);
+  const [advanceError, setAdvanceError] = useState<string | null>(null);
 
   useEffect(() => {
     if (view !== "owner") {
@@ -47,7 +49,7 @@ export function App() {
   }, [view]);
 
   async function handleReset() {
-    if (resetting) {
+    if (resetting || advancing) {
       return;
     }
     setResetting(true);
@@ -58,6 +60,23 @@ export function App() {
       setResetError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setResetting(false);
+    }
+  }
+
+  async function handleAdvance() {
+    if (advancing || resetting) {
+      return;
+    }
+    setAdvancing(true);
+    setAdvanceError(null);
+    try {
+      setState(await advanceSession(3));
+    } catch (err: unknown) {
+      setAdvanceError(
+        err instanceof Error ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setAdvancing(false);
     }
   }
 
@@ -120,8 +139,11 @@ export function App() {
                 state={state}
                 onReset={() => void handleReset()}
                 resetting={resetting}
-                pending={false}
+                pending={advancing}
                 resetError={resetError}
+                onAdvance={() => void handleAdvance()}
+                advancing={advancing}
+                advanceError={advanceError}
               />
               <PolicyPanel state={state} />
               <AccuracyPanel />

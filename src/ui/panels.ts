@@ -2,7 +2,12 @@ import { goodwillMoneyEquivalent } from "../core/ledger.ts";
 import { POLICY_ROWS } from "../core/policy.ts";
 import type { Charter, DecisionAction, DecisionRule } from "../core/schemas.ts";
 import type { AccuracyGate, AccuracyMetrics, AccuracyPayload, SessionState } from "./api.ts";
-import { formatServerHours, formatServerMoney, statusLabelFor } from "./thread.ts";
+import {
+  formatServerHours,
+  formatServerMoney,
+  formatSimulatedTime,
+  statusLabelFor,
+} from "./thread.ts";
 
 // Pure view models for the ledger, policy and accuracy panels, mirroring
 // thread.ts: every value below is formatted from server-computed state
@@ -75,7 +80,7 @@ export function historyRows(state: SessionState): HistoryRow[] {
       amountLabel = formatServerMoney(ask.estimate.price, state.charter.currency);
     }
     return {
-      at: messageById.get(ask.messageId)?.simAt ?? "—",
+      at: formatSimulatedTime(messageById.get(ask.messageId)?.simAt ?? ""),
       ask: ask.text,
       rule: ask.decision?.rule ?? "—",
       action: ask.decision?.action ?? ask.status,

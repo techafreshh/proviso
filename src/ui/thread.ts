@@ -2,7 +2,7 @@ import { pluralityClass } from "../core/confidence.ts";
 import { MAX_MESSAGE_CHARS } from "../core/config.ts";
 import type { Ask, AskStatus, ClauseKind, ClauseOrigin, DraftRecord } from "../core/schemas.ts";
 import seed from "../seed/northside.json";
-import type { SessionState } from "./api.ts";
+import type { AskState, SessionState } from "./api.ts";
 
 // Pure view model over the server state: every rendering decision below is a
 // formatting or visibility choice over values the server already computed.
@@ -64,6 +64,36 @@ export function formatServerHours(hours: number): string {
   return `${trimNumber(hours)}h`;
 }
 
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+// One fixed-zone format for every simulated time on screen: built from UTC
+// getters so a viewer's locale cannot shift it, and the raw ISO string is
+// never rendered.
+export function formatSimulatedTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const month = MONTHS[date.getUTCMonth()];
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  return `${day} ${month}, ${hours}:${minutes} UTC`;
+}
+
 export interface ScopeLine {
   clauseId: string | null;
   kind: ClauseKind | null;
@@ -89,6 +119,7 @@ export interface DecisionEntry {
   kind: "decision";
   key: string;
   askId: string;
+  changeOrderId: string | null;
   text: string;
   // True when this ask is restricted to the owner: suspected manipulation,
   // a flag (P0), or a flagged status. In Client view such a card renders
@@ -169,7 +200,7 @@ function voteLabelFor(ask: Ask, k: number): string | null {
   return `${count} of ${k} samples agreed`;
 }
 
-function decisionEntryFor(ask: Ask, state: SessionState, view: InboxView): DecisionEntry {
+function decisionEntryFor(ask: AskState, state: SessionState, view: InboxView): DecisionEntry {
   const isManipulation = ask.manipulation.suspected;
   const restricted = isManipulation || ask.status === "flagged" || ask.decision?.rule === "P0";
   const ownerOnly = restricted && view === "client";
@@ -191,6 +222,7 @@ function decisionEntryFor(ask: Ask, state: SessionState, view: InboxView): Decis
     kind: "decision",
     key: `ask-${ask.id}`,
     askId: ask.id,
+    changeOrderId: ownerOnly ? null : (ask.changeOrderId ?? null),
     text: ask.text,
     restricted,
     ownerOnly,
@@ -220,7 +252,7 @@ function decisionEntryFor(ask: Ask, state: SessionState, view: InboxView): Decis
 // the stored thread order. Owner messages (appended only by owner actions
 // on the server) render verbatim as sent notes.
 export function buildThreadEntries(state: SessionState, view: InboxView): ThreadEntry[] {
-  const asksByMessageId = new Map<string, Ask[]>();
+  const asksByMessageId = new Map<string, AskState[]>();
   for (const ask of state.asks) {
     const group = asksByMessageId.get(ask.messageId) ?? [];
     group.push(ask);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { type AccuracyPayload, ApiClientError, getAccuracy } from "./api.ts";
 import { accuracyDisagreement, accuracyGateLabel, accuracyMetricLabel } from "./panels.ts";
+import { formatSimulatedTime } from "./thread.ts";
 
 // Accuracy panel: figures arrive recomputed by GET /api/accuracy from the
 // per-item results; this component renders nothing numeric of its own, so
@@ -121,7 +122,7 @@ function AccuracyBody({ payload }: { payload: AccuracyPayload }) {
           <dt className="font-medium">Run time</dt>
           <dd>
             {payload.startedAt ? (
-              <time dateTime={payload.startedAt}>{payload.startedAt}</time>
+              <time dateTime={payload.startedAt}>{formatSimulatedTime(payload.startedAt)}</time>
             ) : (
               "—"
             )}
