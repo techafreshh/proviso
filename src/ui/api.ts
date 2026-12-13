@@ -17,6 +17,7 @@ export interface NegotiationRecord {
 }
 
 export interface SessionState {
+  backend: "live" | "fake";
   session: { id: string; simNow: string; messagesLeft: number };
   charter: Charter;
   thread: { messages: ThreadMessage[] };

@@ -186,6 +186,7 @@ describe("manipulation visibility", () => {
 describe("model failure preserves the typed text", () => {
   it("postMessage rejects with the server message and nothing is persisted", async () => {
     const failing: ModelClient = {
+      backend: "fake",
       extractCharter: async () => {
         throw new Error("down");
       },

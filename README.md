@@ -46,3 +46,19 @@ Reproduce:
 npx proviso eval --split heldout   # live backend only; single pass, never resumes
 npx proviso score eval/last_run.json   # offline; recomputes the metrics above
 ```
+
+## Live model on the Worker
+
+The Worker picks its model backend from its environment: `live` when
+`OPENROUTER_API_KEY` is set, unless `PROVISO_LLM=fake`. Set the key as a
+Worker secret (never commit it):
+
+```sh
+npx wrangler secret put OPENROUTER_API_KEY
+```
+
+Optionally set the Worker variable `PROVISO_LLM=fake` to force scripted
+mode even when a key is present. Until the secret is set the public demo
+runs on recorded examples, and the page says so in a banner at the top:
+"Scripted demo. The live model is not connected, so answers come from
+recorded examples."

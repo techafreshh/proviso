@@ -40,6 +40,7 @@ function clone<T>(value: T): T {
 }
 
 export class FakeModelClient implements ModelClient {
+  readonly backend = "fake" as const;
   private readonly registry: ModelFixtureRegistry;
 
   constructor(registry: ModelFixtureRegistry = defaultRegistry) {

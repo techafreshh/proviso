@@ -55,6 +55,9 @@ interface StateBody {
 }
 
 class CountingModel implements ModelClient {
+  get backend() {
+    return this.inner.backend;
+  }
   calls = 0;
   private readonly inner: ModelClient;
 
@@ -77,6 +80,7 @@ class CountingModel implements ModelClient {
 }
 
 class StubModel implements ModelClient {
+  readonly backend = "fake" as const;
   private readonly behave: (sample: number, input: UnderstandMessageInput) => unknown;
 
   constructor(behave: (sample: number, input: UnderstandMessageInput) => unknown) {

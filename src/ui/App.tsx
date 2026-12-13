@@ -6,6 +6,7 @@ import { Inbox } from "./Inbox.tsx";
 import { LedgerPanel } from "./LedgerPanel.tsx";
 import { OwnerDesk } from "./OwnerDesk.tsx";
 import { PolicyPanel } from "./PolicyPanel.tsx";
+import { ScriptedBanner } from "./ScriptedBanner.tsx";
 
 // Host: the Client/Owner switch, the owner surfaces (desk + charter panel),
 // and the inbox. Entering the owner view reloads the §10 state, and the
@@ -101,6 +102,7 @@ export function App() {
         </main>
       ) : (
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-3 py-4 sm:max-w-3xl">
+          {state ? <ScriptedBanner backend={state.backend} /> : null}
           <p className="text-sm text-neutral-600">
             Prepares a human decision — it does not replace reading the contract.
           </p>

@@ -94,6 +94,7 @@ interface AttemptFailure {
 }
 
 export class LiveModelClient implements ModelClient {
+  readonly backend = "live" as const;
   private readonly apiKey: string;
   readonly model: string;
   private readonly rpm: number;

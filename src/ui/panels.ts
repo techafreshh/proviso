@@ -9,6 +9,14 @@ import { formatServerHours, formatServerMoney, statusLabelFor } from "./thread.t
 // (ledger totals, live config, recomputed accuracy). Nothing here prices,
 // decides, or recomputes a metric of its own.
 
+// The one place the scripted-mode wording lives: shown whenever the server
+// state reports the fake backend, so a scripted answer is never live.
+export function scriptedBanner(backend: "live" | "fake"): string | null {
+  return backend === "fake"
+    ? "Scripted demo. The live model is not connected, so answers come from recorded examples."
+    : null;
+}
+
 export interface LedgerTiles {
   agreedLabel: string;
   quotedLabel: string;

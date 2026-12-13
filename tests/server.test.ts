@@ -106,6 +106,14 @@ describe("node entrypoint handler", () => {
     expect(body.thread.messages).toEqual([]);
   });
 
+  it("GET /api/accuracy answers 200 with the committed run", async () => {
+    const res = await handler(new Request(`${base}/api/accuracy`));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { n: number; model?: string };
+    expect(body.n).toBeGreaterThan(0);
+    expect(body.model).toBeTruthy();
+  });
+
   it("GET / returns 200 HTML with the root mount", async () => {
     const res = await handler(new Request(`${base}/`));
     expect(res.status).toBe(200);
