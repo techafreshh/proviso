@@ -56,6 +56,7 @@ export interface AccuracyPayload {
   classAccuracy: number;
   accuracy: number;
   itemCount: number;
+  heldoutItemCount?: number;
   model?: string;
   k?: number;
   split?: string;

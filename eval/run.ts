@@ -43,9 +43,10 @@ export interface EvalRunOutput {
 }
 
 // Written into held-out runs only: the first run predates the two decide
-// rules, so its number must not be read as the post-fix gate.
+// rules and its items were read by the operator, so its number must not
+// be read as the post-fix gate and those items now sit in tuning.
 export const HELDOUT_DISCLOSURE =
-  "First run scored 78.26% (0.7826) on these 20 held-out items before the two decide rules were added; the operator read its five errors. The final number will come from fresh held-out items in the packaging issue.";
+  "First run scored 78.26% (0.7826) on the original 20 held-out items before the two decide rules were added; the operator read its five errors and those 20 items moved to tuning. The final number comes from fresh held-out items written after that reading, measured in one complete live run.";
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100;

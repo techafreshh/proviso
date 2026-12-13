@@ -37,6 +37,9 @@ export interface AccuracyPayload {
   classAccuracy: number;
   accuracy: number;
   itemCount: number;
+  // Distinct eval items (messages) behind the scored asks: two-ask items
+  // score twice, so this can be lower than itemCount (= n asks).
+  heldoutItemCount?: number;
   model?: string;
   k?: number;
   split?: string;
@@ -315,6 +318,22 @@ function metricsEqual(a: AccuracyMetrics, b: AccuracyMetrics): boolean {
   });
 }
 
+function distinctItemCount(parsed: unknown): number | undefined {
+  const rawItems = Array.isArray(parsed)
+    ? parsed
+    : isRecord(parsed) && Array.isArray(parsed.items)
+      ? parsed.items
+      : null;
+  if (rawItems === null) return undefined;
+  const ids = new Set<string>();
+  for (const raw of rawItems) {
+    if (isRecord(raw) && typeof raw.id === "string" && raw.id.length > 0) {
+      ids.add(raw.id);
+    }
+  }
+  return ids.size > 0 ? ids.size : undefined;
+}
+
 export function scoreLastRunText(text: string): AccuracyPayload | null {
   let parsed: unknown;
   try {
@@ -351,6 +370,10 @@ export function scoreLastRunText(text: string): AccuracyPayload | null {
     itemCount: metrics.n,
     metricsMatch: null,
   };
+  const heldoutItemCount = distinctItemCount(parsed);
+  if (heldoutItemCount !== undefined) {
+    payload.heldoutItemCount = heldoutItemCount;
+  }
   const storedMetrics = parseStoredMetrics(parsed);
   if (storedMetrics !== null) {
     payload.storedMetrics = storedMetrics;

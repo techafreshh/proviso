@@ -53,6 +53,7 @@ describe("GET /api/accuracy", () => {
     expect(body.accuracy).toBe(0.6667);
     expect(body.n).toBe(3);
     expect(body.itemCount).toBe(3);
+    expect(body.heldoutItemCount).toBe(3);
     const confusionSum = metrics.confusion_matrix.flat().reduce((sum, value) => sum + value, 0);
     expect(confusionSum).toBe(3);
     expect(body.model).toBe("fake-model");
@@ -111,6 +112,20 @@ describe("GET /api/accuracy", () => {
     );
     expect(payload?.metrics.class_accuracy).toBe(1);
     expect(payload?.metrics.confusion_matrix[3]).toEqual([0, 0, 0, 1]);
+  });
+
+  it("counts distinct held-out items separately from scored asks", async () => {
+    const payload = scoreLastRunText(
+      JSON.stringify({
+        items: [
+          { id: "run_1", ask_index: 0, expected: "quote", predicted: "quote" },
+          { id: "run_1", ask_index: 1, expected: "included", predicted: "quote" },
+          { id: "run_2", ask_index: 0, expected: "ambiguous", predicted: "ambiguous" },
+        ],
+      }),
+    );
+    expect(payload?.itemCount).toBe(3);
+    expect(payload?.heldoutItemCount).toBe(2);
   });
 
   it("flattens run items that nest asks", async () => {

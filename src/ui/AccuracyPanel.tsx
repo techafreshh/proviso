@@ -111,6 +111,12 @@ function AccuracyBody({ payload }: { payload: AccuracyPayload }) {
           <dt className="font-medium">Item count</dt>
           <dd>{payload.itemCount ?? metrics.n}</dd>
         </div>
+        {payload.heldoutItemCount !== undefined ? (
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <dt className="font-medium">Held-out items</dt>
+            <dd>{payload.heldoutItemCount}</dd>
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-baseline gap-x-2">
           <dt className="font-medium">Run time</dt>
           <dd>
