@@ -65,6 +65,16 @@ Disclosure: First run scored 78.26% (0.7826) on the original 20 held-out items b
 
 **Gate outcome: two-way mode.** Held-out class accuracy 0.8125 is below the 0.85 gate, so the three-way classifier does not ship as measured; the recorded mode in `eval/last_run.json` (`meta.gate.mode`) is `"two-way"`, stated openly here per kill rule 1. The full 4×4 confusion matrix and every per-ask result are in `eval/last_run.json`.
 
+## Live model on the Worker
+
+The Worker picks its model backend from its environment: `live` when `OPENROUTER_API_KEY` is set, unless `PROVISO_LLM=fake`. Set the key as a Worker secret (never commit it):
+
+```sh
+npx wrangler secret put OPENROUTER_API_KEY
+```
+
+Optionally set the Worker variable `PROVISO_LLM=fake` to force scripted mode even when a key is present. Until the secret is set the public demo runs on recorded examples, and the page says so in a banner at the top: "Scripted demo. The live model is not connected, so answers come from recorded examples."
+
 ## How it decides
 
 The "How it decides" panel renders this same policy table from the live config (k = 3, low confidence 0.55, high confidence 0.80, follow-up after 72h). First match wins.
