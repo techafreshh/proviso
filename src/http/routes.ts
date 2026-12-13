@@ -1,7 +1,7 @@
 import type { Context, Hono } from "hono";
 import type { Config } from "../core/config.ts";
 import type { Ask, Charter } from "../core/schemas.ts";
-import type { ModelClient } from "../llm/client.ts";
+import type { ModelBackend, ModelClient } from "../llm/client.ts";
 import { scoreLastRunText } from "../service/accuracy.ts";
 import {
   advanceSessionClock,
@@ -31,8 +31,8 @@ export interface ApiRouteDeps {
   newId: () => string;
   model: ModelClient;
   config: Config;
-  // Reads eval/last_run.json on each call (Node entry only); absent or
-  // unreadable means the accuracy endpoint answers 503.
+  // Reads eval/last_run.json on each call (from disk in the Node entry,
+  // from the Worker bundle); absent or unreadable means 503.
   loadLastRun?: () => Promise<string | null>;
 }
 
@@ -67,6 +67,7 @@ export async function buildState(
   session: SessionRecord,
   seed: Charter,
   config: Config,
+  backend: ModelBackend,
 ) {
   const charter = (await store.getCharter(session.id)) ?? seed;
   const messages = await store.listMessages(session.id);
@@ -108,6 +109,7 @@ export async function buildState(
     }));
 
   return {
+    backend,
     session: {
       id: session.id,
       simNow: session.simNow,
@@ -164,7 +166,7 @@ export function registerApiRoutes(app: Hono, deps: ApiRouteDeps): void {
   }
 
   async function stateResponse(c: Context, session: SessionRecord) {
-    const state = await buildState(store, session, seed, config);
+    const state = await buildState(store, session, seed, config, model.backend);
     c.header("Set-Cookie", buildSessionCookie(session.id, isSecureRequest(c)));
     return c.json(state);
   }

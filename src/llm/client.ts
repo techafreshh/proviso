@@ -32,9 +32,12 @@ export interface DraftInput {
   sample?: number;
 }
 
+export type ModelBackend = "live" | "fake";
+
 // Methods return raw, unvalidated model output so callers can run the schema
 // parse themselves and discard a bad sample instead of crashing (PRD §6).
 export interface ModelClient {
+  readonly backend: ModelBackend;
   extractCharter(input: ExtractCharterInput): Promise<unknown>;
   understandMessage(input: UnderstandMessageInput): Promise<unknown>;
   draft(input: DraftInput): Promise<unknown>;

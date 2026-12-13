@@ -4,7 +4,8 @@ import type { MiddlewareHandler } from "hono/types";
 import { CONFIG, type Config } from "../core/config.ts";
 import type { Charter } from "../core/schemas.ts";
 import type { ModelClient } from "../llm/client.ts";
-import { FakeModelClient } from "../llm/fake.ts";
+import { FakeFixtureNotFoundError, FakeModelClient } from "../llm/fake.ts";
+import { LlmConfigError, LlmError } from "../llm/live.ts";
 import { MemoryStore } from "../store/memory.ts";
 import { NORTHSIDE_SEED } from "../store/seed.ts";
 import type { Store } from "../store/store.ts";
@@ -39,8 +40,8 @@ export interface CreateAppDeps {
   newId?: () => string;
   model?: ModelClient;
   config?: Config;
-  // Reads eval/last_run.json fresh on each accuracy request (Node entry
-  // only); without it the accuracy endpoint answers 503.
+  // Reads eval/last_run.json fresh on each accuracy request (Node entry:
+  // from disk; Worker: the bundled copy); without it accuracy answers 503.
   loadLastRun?: () => Promise<string | null>;
 }
 
@@ -63,6 +64,20 @@ export function createApp(deps: CreateAppDeps = {}) {
   app.notFound((c) => apiError(c, 404, "not_found", "The requested path was not found."));
 
   app.onError((err, c) => {
+    // Defence in depth: model failures that escape the service layer map to
+    // the same plain 502 the Inbox already shows, never an unhandled 500.
+    if (
+      err instanceof LlmConfigError ||
+      err instanceof LlmError ||
+      err instanceof FakeFixtureNotFoundError
+    ) {
+      return apiError(
+        c,
+        502,
+        "model_unavailable",
+        "The model is unavailable right now. Please try again.",
+      );
+    }
     if (err instanceof HTTPException) {
       const code = err.status === 400 ? "invalid_json" : "bad_request";
       return apiError(c, err.status, code, err.message || "The request could not be processed.");

@@ -3,12 +3,31 @@ import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import { createApp } from "./http/app.ts";
+import type { ModelClient } from "./llm/client.ts";
+import { FakeModelClient } from "./llm/fake.ts";
+import { createModelClient, LlmConfigError } from "./llm/live.ts";
 import { SqliteStore } from "./store/sqlite.ts";
+
+// Backend selection lives in createModelClient: live when a key is set and
+// PROVISO_LLM is not fake. A config error (live without a key, unknown
+// PROVISO_LLM) falls back visibly to fake rather than failing startup.
+function modelFromEnv(): ModelClient {
+  try {
+    return createModelClient(process.env);
+  } catch (err) {
+    if (err instanceof LlmConfigError) {
+      console.warn(`${err.message} Falling back to the scripted (fake) backend.`);
+      return new FakeModelClient();
+    }
+    throw err;
+  }
+}
 
 const store = new SqliteStore(process.env.PROVISO_DB_PATH ?? ":memory:");
 const lastRunPath = fileURLToPath(new URL("../eval/last_run.json", import.meta.url));
 const app = createApp({
   store,
+  model: modelFromEnv(),
   // Read fresh on every accuracy request so a newly written or removed
   // eval/last_run.json is reflected immediately.
   loadLastRun: async () => {
