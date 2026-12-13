@@ -116,7 +116,8 @@ describe("ledger tiles, history and reset", () => {
 
     const rows = historyRows(state);
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.at).toBe(state.thread.messages[0]?.simAt);
+    expect(rows[0]?.at).toBe("13 Jan, 09:12 UTC");
+    expect(rows[0]?.at).not.toBe(state.thread.messages[0]?.simAt);
     expect(rows[0]?.rule).toBe("P3");
     expect(rows[0]?.action).toBe("quote");
     expect(rows[0]?.amountLabel).toBe("$600");

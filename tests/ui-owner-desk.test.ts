@@ -100,6 +100,21 @@ describe("partitionQueues", () => {
     expect(queues.awaitingApproval.map((ask) => ask.id)).toEqual(["q", "a", "e"]);
     expect(queues.negotiating.map((ask) => ask.id)).toEqual(["n"]);
   });
+
+  it("puts a sent ask carrying a nudge draft in awaiting approval, and a plain sent ask in no queue", () => {
+    const asks = [
+      makeAsk({
+        id: "sn",
+        status: "sent",
+        drafts: [{ type: "nudge", text: "just checking in" }],
+      }),
+      makeAsk({ id: "s", status: "sent", drafts: [{ type: "change_order", text: "sent text" }] }),
+    ];
+    const queues = partitionQueues(asks);
+    expect(queues.awaitingApproval.map((ask) => ask.id)).toEqual(["sn"]);
+    expect(queues.flagged.map((ask) => ask.id)).toEqual([]);
+    expect(queues.negotiating.map((ask) => ask.id)).toEqual([]);
+  });
 });
 
 describe("voteText", () => {
@@ -141,6 +156,19 @@ describe("primaryDraftForAsk", () => {
   it("picks the change order otherwise", () => {
     const ask = makeAsk({ status: "quoted", drafts });
     expect(primaryDraftForAsk(ask)?.type).toBe("change_order");
+  });
+
+  it("picks the nudge for a sent ask carrying one", () => {
+    const ask = makeAsk({
+      status: "sent",
+      drafts: [
+        { type: "nudge", text: "just checking in" },
+        { type: "change_order", text: "change order text" },
+        { type: "client_note", text: "client note text" },
+      ],
+    });
+    expect(primaryDraftForAsk(ask)?.type).toBe("nudge");
+    expect(primaryDraftForAsk(ask)?.text).toBe("just checking in");
   });
 });
 

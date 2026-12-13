@@ -1,6 +1,5 @@
 import { useState } from "react";
-import type { Ask } from "../core/schemas.ts";
-import { postAskAction, type SessionState } from "./api.ts";
+import { type AskState, postAskAction, type SessionState } from "./api.ts";
 import {
   charterItemEntries,
   estimateText,
@@ -74,7 +73,7 @@ export function OwnerDesk({ state, onState }: OwnerDeskProps) {
 interface QueueSectionProps {
   title: string;
   emptyText: string;
-  asks: Ask[];
+  asks: AskState[];
   state: SessionState;
   onAction: (action: () => Promise<SessionState>) => Promise<void>;
 }
@@ -97,7 +96,7 @@ function QueueSection({ title, emptyText, asks, state, onAction }: QueueSectionP
 }
 
 interface AskCardProps {
-  ask: Ask;
+  ask: AskState;
   state: SessionState;
   onAction: (action: () => Promise<SessionState>) => Promise<void>;
 }
@@ -143,6 +142,8 @@ function AskCard({ ask, state, onAction }: AskCardProps) {
   }
 
   const showApprovalActions = ask.status !== "flagged";
+  // A nudge card cannot be rejected: the server answers 409 for sent asks.
+  const isNudgeCard = ask.status === "sent" && ask.drafts.some((draft) => draft.type === "nudge");
   const showGiveButton = ask.status === "quoted" && !charter.goodwill.autoReply;
 
   return (
@@ -153,6 +154,9 @@ function AskCard({ ask, state, onAction }: AskCardProps) {
       <p className="font-medium text-neutral-900">{ask.text}</p>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600">
+        {ask.changeOrderId ? (
+          <span className="font-medium text-neutral-800">Change order {ask.changeOrderId}</span>
+        ) : null}
         <span>{voteText(ask, config.k)}</span>
         {lowConfidence && (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
@@ -262,14 +266,16 @@ function AskCard({ ask, state, onAction }: AskCardProps) {
                 >
                   Edit
                 </button>
-                <button
-                  type="button"
-                  className={buttonClass}
-                  disabled={busy}
-                  onClick={() => run(() => postAskAction(ask.id, "reject"))}
-                >
-                  Reject
-                </button>
+                {!isNudgeCard ? (
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={busy}
+                    onClick={() => run(() => postAskAction(ask.id, "reject"))}
+                  >
+                    Reject
+                  </button>
+                ) : null}
               </>
             )}
             {showGiveButton && (

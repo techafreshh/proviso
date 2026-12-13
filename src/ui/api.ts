@@ -16,12 +16,16 @@ export interface NegotiationRecord {
   status: string;
 }
 
+// The server attaches the ephemeral CO-<n> identity derived in buildState;
+// it is not part of the stored core Ask record.
+export type AskState = Ask & { changeOrderId?: string | null };
+
 export interface SessionState {
   backend: "live" | "fake";
   session: { id: string; simNow: string; messagesLeft: number };
   charter: Charter;
   thread: { messages: ThreadMessage[] };
-  asks: Ask[];
+  asks: AskState[];
   negotiations: NegotiationRecord[];
   ledger: Ledger;
   config: { k: number; lowConfidence: number; highConfidence: number; followupAfterHours: number };
@@ -150,6 +154,21 @@ export function createSession(fetchImpl: FetchImpl = defaultFetch): Promise<Sess
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({}),
+    },
+    fetchImpl,
+  );
+}
+
+export function advanceSession(
+  days: number,
+  fetchImpl: FetchImpl = defaultFetch,
+): Promise<SessionState> {
+  return requestSession(
+    "/api/session/advance",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ days }),
     },
     fetchImpl,
   );

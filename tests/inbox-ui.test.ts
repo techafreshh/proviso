@@ -5,9 +5,11 @@ import { FakeModelClient } from "../src/llm/fake.ts";
 import { MemoryStore } from "../src/store/memory.ts";
 import {
   ApiClientError,
+  advanceSession,
   createSession,
   type FetchImpl,
   getSession,
+  postAskAction,
   postMessage,
   type SessionState,
 } from "../src/ui/api.ts";
@@ -15,6 +17,7 @@ import {
   buildThreadEntries,
   composerState,
   formatServerMoney,
+  formatSimulatedTime,
   isDecisionEntry,
   SUGGESTED_CHIPS,
 } from "../src/ui/thread.ts";
@@ -71,6 +74,18 @@ describe("composerState", () => {
     expect(composerState("").canSubmit).toBe(false);
     expect(composerState("   \n  ").canSubmit).toBe(false);
     expect(composerState("hi").canSubmit).toBe(true);
+  });
+});
+
+describe("formatSimulatedTime", () => {
+  it("pins a fixed timestamp to one fixed-zone rendering", () => {
+    expect(formatSimulatedTime("2026-12-13T07:57:22.461Z")).toBe("13 Dec, 07:57 UTC");
+    expect(formatSimulatedTime("2026-01-13T09:12:00.000Z")).toBe("13 Jan, 09:12 UTC");
+  });
+
+  it("renders an unparseable timestamp as an em dash, never raw", () => {
+    expect(formatSimulatedTime("not-a-date")).toBe("—");
+    expect(formatSimulatedTime("")).toBe("—");
   });
 });
 
@@ -132,6 +147,8 @@ describe("chip flow through the real app", () => {
     // Full drafts stay owner-side until approval.
     expect(decision?.drafts).toEqual([]);
     expect(decision?.voteLabel).toBe("3 of 3 samples agreed");
+    expect(state.asks[0]?.changeOrderId).toBe("CO-1");
+    expect(decision?.changeOrderId).toBe("CO-1");
   });
 
   it("footer chip renders the client-visible goodwill note and no price due", async () => {
@@ -230,5 +247,47 @@ describe("view switch is inert", () => {
 
     expect(state).toEqual(before);
     expect(client.map((e) => e.key)).toEqual(owner.map((e) => e.key));
+  });
+});
+
+describe("advanceSession through the real app", () => {
+  it("drafts exactly one nudge for an unanswered sent change order and leaves the thread unchanged", async () => {
+    const { fetchImpl } = makeInbox();
+    await createSession(fetchImpl);
+    let state = await postMessage(SUGGESTED_CHIPS[0] as string, fetchImpl);
+    const blogAsk = state.asks.find((ask) => ask.text.includes("blog"));
+    state = await postAskAction(blogAsk?.id as string, "approve", undefined, fetchImpl);
+    expect(state.asks.find((ask) => ask.id === blogAsk?.id)?.changeOrderId).toBe("CO-1");
+    const sentDecision = buildThreadEntries(state, "client").find(isDecisionEntry);
+    expect(sentDecision?.changeOrderId).toBe("CO-1");
+    const threadBefore = structuredClone(state.thread.messages);
+
+    state = await advanceSession(3, fetchImpl);
+
+    expect(state.session.simNow).toBe("2026-01-16T09:12:00.000Z");
+    const nudged = state.asks.find((ask) => ask.id === blogAsk?.id);
+    expect(nudged?.status).toBe("sent");
+    expect(nudged?.drafts.filter((draft) => draft.type === "nudge")).toHaveLength(1);
+    // Nothing reaches the client until the owner approves the nudge.
+    expect(state.thread.messages).toEqual(threadBefore);
+  });
+
+  it("drafts no nudge when the client has already answered the change order", async () => {
+    const { fetchImpl } = makeInbox();
+    await createSession(fetchImpl);
+    let state = await postMessage(SUGGESTED_CHIPS[0] as string, fetchImpl);
+    const blogAsk = state.asks.find((ask) => ask.text.includes("blog"));
+    state = await postAskAction(blogAsk?.id as string, "approve", undefined, fetchImpl);
+    state = await postMessage(SUGGESTED_CHIPS[3] as string, fetchImpl);
+    expect(state.asks.find((ask) => ask.id === blogAsk?.id)?.status).toBe("negotiating");
+
+    state = await advanceSession(3, fetchImpl);
+
+    expect(state.session.simNow).toBe("2026-01-16T09:12:00.000Z");
+    expect(
+      state.asks
+        .find((ask) => ask.id === blogAsk?.id)
+        ?.drafts.some((draft) => draft.type === "nudge"),
+    ).toBe(false);
   });
 });

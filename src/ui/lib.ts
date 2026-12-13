@@ -10,13 +10,20 @@ export interface AskQueues {
   negotiating: Ask[];
 }
 
-// Queue membership is by status alone; terminal asks appear in no queue.
+// Queue membership is by status alone, except a sent ask carrying an
+// untouched nudge draft: the owner must approve that nudge, so it sits in
+// Awaiting approval. Terminal asks appear in no queue.
 export function partitionQueues(asks: Ask[]): AskQueues {
   const queues: AskQueues = { flagged: [], awaitingApproval: [], negotiating: [] };
   for (const ask of asks) {
     if (ask.status === "flagged") {
       queues.flagged.push(ask);
-    } else if (ask.status === "quoted" || ask.status === "approved" || ask.status === "edited") {
+    } else if (
+      ask.status === "quoted" ||
+      ask.status === "approved" ||
+      ask.status === "edited" ||
+      (ask.status === "sent" && ask.drafts.some((draft) => draft.type === "nudge"))
+    ) {
       queues.awaitingApproval.push(ask);
     } else if (ask.status === "negotiating") {
       queues.negotiating.push(ask);
@@ -53,10 +60,17 @@ export function isLowConfidence(ask: Ask, config: ConfidenceBand): boolean {
   return ask.confidence >= config.lowConfidence && ask.confidence < config.highConfidence;
 }
 
-// Mirrors draftForStatus in src/service/owner-actions.ts: the draft the
-// server would send on approval for this ask.
+// Mirrors draftForStatus / approveAsk in src/service/owner-actions.ts:
+// the draft the server would send on approval for this ask. A sent ask
+// carrying a nudge draft approves by sending that nudge.
 export function primaryDraftForAsk(ask: Ask): DraftRecord | undefined {
   const byType = (type: DraftRecord["type"]) => ask.drafts.find((draft) => draft.type === type);
+  if (ask.status === "sent") {
+    const nudge = byType("nudge");
+    if (nudge) {
+      return nudge;
+    }
+  }
   if (ask.status === "negotiating") {
     return (
       byType("hold_note") ?? byType("change_order") ?? byType("client_note") ?? ask.drafts.at(-1)
